@@ -6,7 +6,7 @@ import { TierBadge, Progress, Avatar } from '@/components/ui'
 import { ActivityCard } from '@/components/Ticker'
 import { useStore, leaderboard } from '@/store/store'
 import { REWARDS, REWARD_TABS } from '@/data/rewards'
-import { MILESTONES } from '@/data/club'
+import { MILESTONES , POINT_VALUE_SGD } from '@/data/club'
 import { n } from '@/lib/format'
 import { SpinCard } from './Spin'
 import { RaceCard } from './Race'
@@ -17,13 +17,13 @@ export function AppRewards() {
   return <div className="screen">
     <div className="screen-head"><h1>Glow Club</h1><Link to="/app/notifications" className="icon-btn"><Icon name="bell" /></Link></div>
     <ActivityCard />
-    <div className="glow-card" style={{ marginTop: 12 }}><div className="between"><div><span className="lbl">Your balance</span><div className="num tnum">{n(d.balance)}</div><span style={{ fontSize: 12 }}>Glow Points</span></div><div style={{ textAlign: 'center' }}><TierBadge tier={d.tier} size={50} /><div style={{ fontSize: 11, marginTop: 4 }}>{d.tier.name}</div></div></div>
-      {d.next && <><div className="progress"><span style={{ width: `${d.next.unit === 'points' ? (d.lifetime / (d.lifetime + d.next.need)) * 100 : (d.successfulReferrals / (d.successfulReferrals + d.next.need)) * 100}%` }} /></div><div className="between" style={{ fontSize: 11.5 }}><span>{n(d.next.need)} {d.next.unit} to {d.next.tier.short}</span><Icon name="medal" className="icon-sm" /></div></>}</div>
+    <div className="glow-card" style={{ marginTop: 12 }}><div className="between"><div><span className="lbl">Your balance</span><div className="num tnum">{n(d.balance)}</div><span style={{ fontSize: 12 }}>Glow Points · worth about S${Math.floor(d.balance * POINT_VALUE_SGD)} in rewards</span></div><div style={{ textAlign: 'center' }}><TierBadge tier={d.tier} size={50} /><div style={{ fontSize: 11, marginTop: 4 }}>{d.tier.name}</div></div></div>
+      {d.next && <><div className="progress"><span style={{ width: `${d.next.unit === 'points' ? (d.tierPoints / (d.tierPoints + d.next.need)) * 100 : (d.successfulReferrals / (d.successfulReferrals + d.next.need)) * 100}%` }} /></div><div className="between" style={{ fontSize: 11.5 }}><span>{n(d.next.need)} {d.next.unit === 'points' ? 'tier points' : d.next.unit} to {d.next.tier.short}</span><Icon name="medal" className="icon-sm" /></div></>}</div>
     <div className="app-card"><div className="between"><h3>Milestone Rewards</h3><Link to="/app/journey" className="tiny muted">View All</Link></div>
       <div className="ms-row" style={{ marginTop: 10 }}>{[0, 2, 4].map((idx, i) => { const m = MILESTONES[idx]; return <React.Fragment key={m.points}>{i > 0 && <span className="dash" />}<Link to="/app/journey" className={`node ${d.lifetime >= m.points ? '' : 'locked'}`}><img src={m.image} alt="" /><b>{m.name}</b><small>at {n(m.points)} pts</small></Link></React.Fragment> })}</div></div>
-    <RaceCard />
-    <SpinCard />
-    <Link to="/app/daily" className="daily-cta"><Icon name="sun" /><b style={{ flex: 1 }}>Daily Glow · {d.checkedInToday ? 'missions' : 'Collect 80 pts'}</b><Icon name="chevron" className="icon-sm" /></Link>
+    <Link to="/app/rewards/rules" className="app-card" style={{ display: 'block' }}><div className="row"><Icon name="info" className="copper" /><div style={{ flex: 1 }}><b className="small">How points work</b><p className="tiny muted">What earns, what it is worth and the limits that keep it fair</p></div><Icon name="chevron" className="icon-sm muted" /></div></Link>
+    <Link to="/app/play" className="app-card" style={{ display: 'block' }}><div className="row"><Icon name="compass" className="copper" /><div style={{ flex: 1 }}><b className="small">Daily games</b><p className="tiny muted">Glow Dive, Beauty Crush and the daily board</p></div><Icon name="chevron" className="icon-sm muted" /></div></Link>
+    <Link to="/app/daily" className="daily-cta"><Icon name="sun" /><b style={{ flex: 1 }}>Daily Glow · {d.checkedInToday ? 'missions' : `Collect ${state.admin.missionPoints.checkin ?? 5} pts`}</b><Icon name="chevron" className="icon-sm" /></Link>
     <Link to="/app/leaderboard" className="app-card" style={{ display: 'block' }}><div className="row"><Icon name="bar-chart" className="copper" /><div style={{ flex: 1 }}><b className="small">Leaderboard</b><p className="tiny muted">You are #{lb.youIdx + 1} this week</p></div><Icon name="chevron" className="icon-sm muted" /></div><div className="row" style={{ marginTop: 10, gap: 4 }}>{lb.rows.slice(0, 3).map(r => <Avatar key={r.name} initials={r.initials} size={28} />)}<span className="tiny muted" style={{ marginLeft: 6 }}>See how you rank</span></div></Link>
     <div className="sub-head"><h2>Use Your Points</h2><Link to="/app/rewards/catalogue">All rewards →</Link></div>
     <AppCatalogueList tab="everyday" limit={3} />

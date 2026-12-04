@@ -27,9 +27,12 @@ export interface AdminSettings {
   thresholds: { radiant: number; luminous: number; ambassador: number }
   race: { win: number; podium: number; dailyCap: number; freeEntries: number; enabled: boolean }
 }
+export type GameKey = 'dive' | 'crush'
+export interface GameState { best: Record<string, Partial<Record<GameKey, number>>>; plays: Record<string, Partial<Record<GameKey, number>>>; rewarded: Record<string, string[]>; allTime: Partial<Record<GameKey, number>> }
 export interface RacePick { roundId: string; roundIndex: number; win: string; podium?: string[]; ts: string; settled?: boolean; result?: string[]; points?: number }
 export interface State {
   race: { picks: RacePick[]; entries: Record<string, number> }
+  games: GameState
   version: number
   member: Member | null
   ledger: LedgerEntry[]

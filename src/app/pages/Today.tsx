@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { useStore } from '@/store/store'
 import { MissionList } from './Daily'
-import { SpinCard } from './Spin'
-import { RaceCard } from './Race'
+import { PlayStrip } from './Play'
 import { STREAK_BONUS, REFERRAL_MILESTONES, TAGLINES } from '@/data/club'
 import { REWARDS } from '@/data/rewards'
 import { n } from '@/lib/format'
@@ -21,7 +20,7 @@ export function WeeklyDots() {
   return <div className="weekly-dots-wrap">
     <div className="between small"><b>Weekly progress</b><span>{done} of {target} completed</span></div>
     <div className="weekly-dots">{Array.from({ length: target }).map((_, i) => <React.Fragment key={i}>{i > 0 && <span className={`line ${i < done ? 'on' : ''}`} />}<span className={`dot ${i < done ? 'on' : ''}`}>{i < done && <Icon name="check" className="icon-sm" />}</span></React.Fragment>)}<span className={`line ${done >= target ? 'on' : ''}`} /><span className={`dot prize ${done >= target ? 'on' : ''}`}><Icon name="gift" className="icon-sm" /></span></div>
-    <p className="tiny muted">{claimed ? 'Bonus claimed this week. Keep the rhythm going.' : done >= target ? <Link to="/app/daily" className="burgundy"><b>Claim your 300-point bonus →</b></Link> : <>Complete {target} routines to earn a <b className="burgundy">300-point bonus</b></>}</p>
+    <p className="tiny muted">{claimed ? 'Bonus claimed this week. Keep the rhythm going.' : done >= target ? <Link to="/app/daily" className="burgundy"><b>Claim your 100-point bonus →</b></Link> : <>Complete {target} routines to earn a <b className="burgundy">100-point bonus</b></>}</p>
   </div>
 }
 function weekStart() { const t = new Date(); const day = (t.getDay() + 6) % 7; t.setDate(t.getDate() - day); return t.toISOString().slice(0, 10) }
@@ -31,12 +30,12 @@ export function TodaySection() {
   if (!state.member) return null
   const bonus = STREAK_BONUS[Math.min(7, d.streak + 1)] ?? 0
   return <div className="today">
-    <div className="between" style={{ marginBottom: 6 }}><h2 className="serif" style={{ fontSize: 30 }}>Today's Glow</h2><span className="pill pill-outline"><Icon name="flame" className="icon-sm copper" /> {d.streak} day streak</span></div>
+    <div className="between" style={{ marginBottom: 6 }}><h2>Today's Glow</h2><span className="pill pill-outline"><Icon name="flame" className="icon-sm copper" /> {d.streak} day streak</span></div>
     <WeekStrip />
-    <button className={`checkin-row ${d.checkedInToday ? 'done' : ''}`} onClick={() => !d.checkedInToday && actions.checkIn()}><span className="ck"><Icon name="check" /></span><span style={{ flex: 1, textAlign: 'left' }}><b>Daily Check-In <em>+{80 + bonus} pts</em></b><small>{d.checkedInToday ? "You've claimed today" : 'Claim to keep your streak alive'}</small></span><span className={`mgo ${d.checkedInToday ? 'ok' : ''}`}><Icon name={d.checkedInToday ? 'check' : 'chevron'} className="icon-sm" /></span></button>
-    <RaceCard />
-    <SpinCard />
-    <div className="app-card" style={{ padding: '4px 14px' }}><MissionList /></div>
+    <button className={`checkin-row ${d.checkedInToday ? 'done' : ''}`} onClick={() => !d.checkedInToday && actions.checkIn()}><span className="ck"><Icon name="check" /></span><span style={{ flex: 1, textAlign: 'left' }}><b>Daily Check-In <em>+{(state.admin.missionPoints.checkin ?? 5) + bonus} pts</em></b><small>{d.checkedInToday ? "You've claimed today" : 'Claim to keep your streak alive'}</small></span><span className={`mgo ${d.checkedInToday ? 'ok' : ''}`}><Icon name={d.checkedInToday ? 'check' : 'chevron'} className="icon-sm" /></span></button>
+    <PlayStrip />
+    <div className="sub-head"><h2>Missions</h2><Link to="/app/daily">All missions →</Link></div>
+    <div className="app-card" style={{ padding: '4px 14px' }}><MissionList skip={['checkin']} /></div>
     <div className="app-card"><WeeklyDots /></div>
   </div>
 }

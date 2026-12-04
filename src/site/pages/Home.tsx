@@ -8,6 +8,7 @@ import { TAGLINES } from '@/data/club'
 import { REVIEWS } from '@/data/community'
 import { asset } from '@/lib/asset'
 import { ZoomFilm } from '@/site/ZoomFilm'
+import { SpinShowcase, CompareTable } from '@/site/Showcase'
 
 const K = (f: string) => asset(`/images/k7/${f}.jpg`)
 
@@ -107,14 +108,13 @@ export function Home() {
     {/* Holding the jar, zooming into the film */}
     <ZoomFilm />
 
-    {/* Statement */}
-    <section className="t-statement"><p className="eyebrow">Our formulations are</p><h2><span>Korean-made,</span><span>PDRN-powered,</span><span>personal from day one</span></h2></section>
-
     {/* Rest of the collection */}
     <section className="t-section tight"><div className="t-wide">
       <div className="k-head"><h2 className="t-title">Complete the seven</h2><Link to="/shop" className="t-link">Shop all</Link></div>
       <div className="pgrid four" style={{ marginTop: 28 }}>{rest.map(p => <ProductCard key={p.id} product={p} />)}</div>
     </div></section>
+
+    <SpinShowcase />
 
     {/* Ritual, step by step */}
     <section className="t-section"><div className="t-wide">
@@ -123,6 +123,8 @@ export function Home() {
         {RITUAL.map(([img, num, step, id]) => { const p = productById(id)!; return <Link key={id} to={`/product/${p.slug}`} className="k-rit"><span className="k-rit-img"><img src={K(img)} alt={`${step}: ${p.name}`} loading="lazy" /><span className="k-rit-num">{num}</span></span><small>{step}</small><b>{p.name}</b></Link> })}
       </div>
     </div></section>
+
+    <CompareTable />
 
     {/* Sets */}
     <section className="t-section"><div className="t-wide">

@@ -7,6 +7,10 @@ import { AppRewards, AppCatalogue } from './pages/Rewards'
 import { AppRewardDetail } from './pages/RewardDetailApp'
 import { AppSpin } from './pages/Spin'
 import { AppRace } from './pages/Race'
+import { AppPlay } from './pages/Play'
+import { AppRules } from './pages/Rules'
+import { AppDive } from './pages/Dive'
+import { AppCrush } from './pages/Crush'
 import { AppSaved, AppAddresses, AppNotifications } from './pages/More'
 import { AppDaily } from './pages/Daily'
 import { AppJourney, AppAchievements, AppLeaderboard, AppActivity } from './pages/Progress'
@@ -20,10 +24,14 @@ export const appRoutes = <>
   <Route path="routine" element={<AppRoutine />} />
   <Route path="rewards" element={<AppRewards />} />
   <Route path="rewards/catalogue" element={<AppCatalogue />} />
+  <Route path="rewards/rules" element={<AppRules />} />
   <Route path="rewards/:id" element={<AppRewardDetail />} />
   <Route path="daily" element={<AppDaily />} />
   <Route path="spin" element={<AppSpin />} />
   <Route path="race" element={<AppRace />} />
+  <Route path="play" element={<AppPlay />} />
+  <Route path="play/dive" element={<AppDive />} />
+  <Route path="play/crush" element={<AppCrush />} />
   <Route path="notifications" element={<AppNotifications />} />
   <Route path="profile/saved" element={<AppSaved />} />
   <Route path="profile/addresses" element={<AppAddresses />} />

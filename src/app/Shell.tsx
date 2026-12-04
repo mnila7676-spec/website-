@@ -7,13 +7,14 @@ import { Modal } from '@/components/ui'
 import { ACHIEVEMENTS } from '@/data/club'
 import { Sparkles } from './pages/Spin'
 
-const TABS = [['/app', 'Home', 'home', true], ['/app/shop', 'Shop', 'grid', false], ['/app/routine', 'Routine', 'route', false], ['/app/rewards', 'Rewards', 'sparkle', false], ['/app/profile', 'Profile', 'user', false]] as const
+const TABS = [['/app', 'Home', 'home', true], ['/app/shop', 'Shop', 'grid', false], ['/app/play', 'Play', 'compass', false], ['/app/rewards', 'Rewards', 'sparkle', false], ['/app/profile', 'Profile', 'user', false]] as const
 
 export function AppShell() {
   const { state, d } = useStore(); const loc = useLocation()
   const [time, setTime] = useState(new Date())
   useEffect(() => { const t = setInterval(() => setTime(new Date()), 30000); return () => clearInterval(t) }, [])
   const { actions } = useStore()
+  const immersive = /^\/app\/play\/(dive|crush)/.test(loc.pathname)
   const unseen = state.member ? Object.keys(state.achievements).filter(id => !state.seenAchievements.includes(id)) : []
   const mounted = React.useRef(false)
   useEffect(() => { if (!mounted.current) { mounted.current = true; if (unseen.length && (state.demoSeeded || unseen.length > 3)) actions.markAchievementsSeen(unseen) } }, [])
@@ -27,14 +28,14 @@ export function AppShell() {
       <div className="row" style={{ marginTop: 14 }}><Link to="/" className="btn btn-secondary btn-sm">Back to website</Link><Link to="/admin" className="btn btn-ghost btn-sm">Admin portal</Link></div>
       <p className="tiny muted" style={{ marginTop: 14 }}>{state.member ? `Signed in as ${state.member.firstName} · ${d.balance.toLocaleString()} pts` : 'Not signed in. Join or use the demo member from the Profile tab.'}</p>
     </aside>
-    <div className="phone"><div className="phone-screen">
+    <div className="phone"><div className={`phone-screen ${immersive ? "immersive" : ""}`}>
       <div className="phone-notch" />
       <div className="status-bar"><span>{time.getHours() % 12 || 12}:{String(time.getMinutes()).padStart(2, '0')}</span><span style={{ fontSize: 11 }}>●●● ᯤ ▮</span></div>
       <div className="phone-scroll"><Outlet /></div>
-      <nav className="tabbar">{TABS.map(([to, l, i, end]) => <NavLink key={to} to={to} end={end} className={({ isActive }) => isActive || (!end && loc.pathname.startsWith(to)) ? 'active' : ''}><Icon name={i} />{l}</NavLink>)}</nav>
+      {!immersive && <nav className="tabbar">{TABS.map(([to, l, i, end]) => <NavLink key={to} to={to} end={end} className={({ isActive }) => isActive || (!end && loc.pathname.startsWith(to)) ? 'active' : ''}><Icon name={i} />{l}</NavLink>)}</nav>}
       <div className="home-bar" />
       <GiftDrawer /><RewardReveal />
-      {celebrate && <Modal className="ach" width={340} onClose={() => actions.markAchievementsSeen([celebrate.id])}><div className="ach-modal"><Sparkles count={18} /><span className="ring"><Icon name={celebrate.icon} className="icon-lg" /></span><small>Badge unlocked</small><h2>{celebrate.name}</h2><p>{celebrate.blurb}</p><div className="row" style={{ justifyContent: 'center', marginTop: 16 }}><Link to="/app/achievements" className="btn btn-light btn-sm" onClick={() => actions.markAchievementsSeen([celebrate.id])}>View collection</Link><button className="btn btn-sm" style={{ background: '#f0d8a8', color: '#4f1530' }} onClick={() => actions.markAchievementsSeen([celebrate.id])}>Continue</button></div></div></Modal>}
+      {celebrate && <Modal className="ach" width={340} onClose={() => actions.markAchievementsSeen([celebrate.id])}><div className="ach-modal"><Sparkles count={18} /><span className="ring"><Icon name={celebrate.icon} className="icon-lg" /></span><small>Badge unlocked</small><h2>{celebrate.name}</h2><p>{celebrate.blurb}</p><div className="row" style={{ justifyContent: 'center', marginTop: 16 }}><Link to="/app/achievements" className="btn btn-light btn-sm" onClick={() => actions.markAchievementsSeen([celebrate.id])}>View collection</Link><button className="btn btn-sm btn-primary" onClick={() => actions.markAchievementsSeen([celebrate.id])}>Continue</button></div></div></Modal>}
     </div></div>
   </div>
 }

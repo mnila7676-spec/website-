@@ -1043,3 +1043,69 @@ html.preloading { overflow: hidden; }
 .ba-note { margin-top: 24px; text-align: center; font-size: 12px; color: var(--taupe); }
 @media (max-width: 1000px) { .ba-card { flex-basis: calc((100% - 20px) / 2.4); } }
 @media (max-width: 720px) { .ba-card { flex-basis: 80%; } .ba-arrow { display: none; } }
+
+/* ---------- spin showcase: side to centre, turning, benefits open ---------- */
+.spin { position: relative; height: 320vh; --m: 0; --o: 0; --c: 0; --b0: 0; --b1: 0; --b2: 0; --b3: 0; background: #fff; }
+.spin-stage { position: sticky; top: calc(var(--nav-h) + var(--ticker-h)); height: calc(100vh - var(--nav-h) - var(--ticker-h)); overflow: hidden; display: grid; place-items: center; }
+.spin-bottle { position: absolute; left: 50%; top: 50%; height: min(64vh, 580px); aspect-ratio: 344 / 660; transform: translate(calc(-50% + (1 - var(--m)) * 27vw), calc(-52% + (1 - var(--m)) * 3vh)) scale(calc(.8 + var(--m) * .2)); will-change: transform; }
+.spin-bottle canvas { width: 100%; height: 100%; display: block; }
+.spin-intro { position: absolute; left: clamp(24px, 8vw, 140px); top: 50%; max-width: 400px; transform: translateY(calc(-50% - var(--o) * 40px)); opacity: calc(1 - var(--o)); }
+.site .spin-intro h2 { font-size: clamp(32px, 5vw, 66px); line-height: 1.04; font-weight: 300; letter-spacing: .05em; color: var(--copper); }
+.spin-intro p:not(.k-count) { margin-top: 22px; max-width: 320px; font-size: 15px; color: var(--ink-3); }
+.spin-benefits { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.spin-benefits li { position: absolute; width: min(250px, 24vw); opacity: var(--b); transform: translateY(calc((1 - var(--b)) * 26px)); }
+.spin-benefits li.l { right: calc(50% + min(19vh, 170px) + 46px); text-align: right; }
+.spin-benefits li.r { left: calc(50% + min(19vh, 170px) + 46px); }
+.spin-benefits li:nth-child(1), .spin-benefits li:nth-child(2) { top: 26%; }
+.spin-benefits li:nth-child(3), .spin-benefits li:nth-child(4) { top: 56%; }
+.spin-benefits li::after { content: ''; position: absolute; top: 22px; width: 34px; height: 1px; background: var(--ink); transform: scaleX(var(--b)); }
+.spin-benefits li.l::after { right: -44px; transform-origin: left; } .spin-benefits li.r::after { left: -44px; transform-origin: right; }
+.spin-benefits b { display: block; font-size: clamp(30px, 3.4vw, 46px); font-weight: 300; line-height: 1; color: var(--copper); letter-spacing: .02em; }
+.spin-benefits span { display: block; margin-top: 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.spin-benefits small { display: block; margin-top: 4px; font-size: 13.5px; color: var(--ink-3); }
+.spin-cta { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; align-items: center; justify-content: center; gap: 22px; opacity: var(--c); transform: translateY(calc((1 - var(--c)) * 20px)); pointer-events: none; }
+.spin-cta > * { pointer-events: auto; }
+.spin-cta small { display: block; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--taupe); }
+.spin-cta b { display: block; font-weight: 400; font-size: 15px; }
+.spin.still { height: auto; } .spin.still .spin-stage { position: relative; top: 0; height: 760px; } .spin.still .spin-intro { display: none; }
+@media (max-width: 860px) {
+  .spin { height: 300vh; }
+  .spin-bottle { top: 39%; height: min(46vh, 400px); transform: translate(calc(-50% + (1 - var(--m)) * 26vw), -50%) scale(calc(.82 + var(--m) * .18)); }
+  .spin-intro { left: 20px; right: 46%; top: 12%; max-width: none; transform: translateY(calc(var(--o) * -30px)); }
+  .site .spin-intro h2 { font-size: 30px; }
+  .spin-intro p:not(.k-count) { margin-top: 12px; font-size: 13.5px; }
+  .spin-benefits { inset: auto 16px 104px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .spin-benefits li, .spin-benefits li.l, .spin-benefits li.r { position: static; width: auto; text-align: left; }
+  .spin-benefits li::after { display: none; }
+  .spin-benefits b { font-size: 26px; } .spin-benefits span { margin-top: 4px; font-size: 10.5px; } .spin-benefits small { font-size: 12px; }
+  .spin-cta { bottom: 18px; gap: 12px; flex-wrap: wrap; padding: 0 16px; } .spin-cta > div { display: none; } .spin-cta .btn { flex: 1; }
+}
+
+/* ---------- comparison table ---------- */
+.cmp .t-title { text-align: center; }
+.cmp-sub { text-align: center; max-width: 560px; margin: 12px auto 34px; color: var(--ink-3); font-size: 15px; }
+.cmp-table { max-width: 1040px; margin: 0 auto; }
+.cmp-row { display: grid; grid-template-columns: 0.8fr 1.15fr 1fr; border-bottom: 1px solid var(--ink); }
+.cmp-row > div { padding: 24px 22px; text-align: center; }
+.cmp-row.head { border-bottom-color: var(--ink); align-items: end; }
+.cmp-row.head b { display: block; font-size: 20px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; }
+.cmp-row.head span { display: block; margin-top: 6px; font-size: 13.5px; color: var(--ink-3); }
+.cmp-row.head .cmp-us b { font-size: 26px; letter-spacing: .2em; }
+.cmp-us { background: var(--copper-soft); }
+.cmp-row.head .cmp-us { border-radius: 8px 8px 0 0; padding-top: 34px; }
+.cmp-row.foot { border-bottom: 0; } .cmp-row.foot .cmp-us { border-radius: 0 0 8px 8px; padding: 22px; }
+.cmp-label { display: grid; place-items: center; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.cmp-row p { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); max-width: 320px; margin: 10px auto 0; }
+.cmp-ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--taupe-2); color: var(--taupe-2); }
+.cmp-ic.on { background: var(--taupe-2); border-color: var(--taupe-2); color: #fff; }
+.cmp-us .cmp-ic.on { background: var(--copper); border-color: var(--copper); }
+.cmp-note { max-width: 720px; margin: 22px auto 0; text-align: center; font-size: 12px; color: var(--taupe); }
+@media (max-width: 760px) {
+  .cmp-row { grid-template-columns: 1fr 1fr; }
+  .cmp-row > div { padding: 16px 12px; }
+  .cmp-row.head > div:first-child, .cmp-row.foot > div:first-child, .cmp-row.foot > div:last-child { display: none; }
+  .cmp-row.foot { grid-template-columns: 1fr; } .cmp-row.foot .cmp-us { border-radius: 0 0 8px 8px; }
+  .cmp-label { grid-column: 1 / -1; padding: 14px 12px 0 !important; font-size: 11px; color: var(--taupe); }
+  .cmp-row.head b { font-size: 14px; } .cmp-row.head .cmp-us b { font-size: 18px; } .cmp-row.head span { font-size: 12px; }
+  .cmp-row p { font-size: 13px; }
+}

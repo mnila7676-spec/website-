@@ -1,3 +1,4 @@
+import { rewardById } from '@/data/rewards'
 import React, { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
@@ -40,10 +41,10 @@ export function Cart() { return <div className="container"><div className="page-
 export function CheckoutView() {
   const { state, d, actions } = useStore(); const L = useLinks(); const nav = useNavigate()
   const items = state.cart.map(c => ({ ...c, p: productById(c.productId)! }))
-  const vouchers = state.redemptions.filter(r => r.rewardId === 'voucher-20' && r.status === 'approved')
+  const vouchers = state.redemptions.filter(r => r.rewardId.startsWith('voucher-') && r.status === 'approved')
   const express = state.redemptions.find(r => r.rewardId === 'express-delivery' && r.status === 'approved')
   const [voucher, setVoucher] = useState<string>(''); const [useExpress, setUseExpress] = useState(false); const [refCode, setRefCode] = useState(''); const friendOk = !!state.member && !state.orders.length && /-GLOW$/i.test(refCode.trim()) && refCode.trim().toUpperCase() !== state.member.referralCode; const [addr, setAddr] = useState(state.member?.addresses[0] ? `${state.member.addresses[0].line1} ${state.member.addresses[0].line2 ?? ''}, ${state.member.addresses[0].postal}` : ''); const [name, setName] = useState(state.member ? `${state.member.firstName} ${state.member.lastName}` : ''); const [email, setEmail] = useState(state.member?.email ?? ''); const [pay, setPay] = useState('card')
-  const sub = d.cartSubtotal; const disc = (voucher && sub >= 60 ? 20 : 0) + (friendOk ? Math.round(sub * (state.admin.friendDiscount ?? 15) / 100) : 0); const ship = useExpress ? 0 : sub >= FREE_SHIPPING_THRESHOLD || d.tier.key === 'luminous' || d.tier.key === 'ambassador' ? 0 : SHIPPING_FEE; const total = Math.max(0, sub - disc + ship)
+  const sub = d.cartSubtotal; const vr = rewardById(vouchers.find(x => x.id === voucher)?.rewardId ?? ''); const disc = (vr && sub >= (vr.minSpend ?? 0) ? (vr.voucherValue ?? 0) : 0) + (friendOk ? Math.round(sub * (state.admin.friendDiscount ?? 15) / 100) : 0); const ship = useExpress ? 0 : sub >= FREE_SHIPPING_THRESHOLD || d.tier.key === 'luminous' || d.tier.key === 'ambassador' ? 0 : SHIPPING_FEE; const total = Math.max(0, sub - disc + ship)
   const pts = state.member ? Math.round(sub * d.pointsPerDollar * d.tier.multiplier) : 0; const firstBonus = state.member && !state.orders.length ? (state.admin.firstPurchaseBonus ?? 1000) : 0
   if (!items.length) return <Empty title="Nothing to check out" action={<Link to={L.shop} className="btn btn-primary">Shop skincare</Link>} />
   const place = () => { if (!name || !email || !addr) return; const v = vouchers.find(x => x.id === voucher); const o = actions.placeOrder({ voucher: v, express: useExpress, address: addr, referralCode: refCode }); if (useExpress && express) actions.useRedemption(express.id); nav(`${L.base}/order/${o.id}`) }
@@ -58,8 +59,8 @@ export function CheckoutView() {
       <label className={`opt ${useExpress ? 'on' : ''}`} style={{ opacity: express ? 1 : .6 }}><input type="radio" checked={useExpress} disabled={!express} onChange={() => setUseExpress(true)} /> Express same-day · {express ? 'Complimentary (reward in wallet)' : 'Redeem Express Delivery reward for 400 pts'}</label>
       {state.member && <><h3 style={{ fontSize: 20, margin: '18px 0 8px' }}>Rewards</h3>
         <label className={`opt ${!voucher ? 'on' : ''}`}><input type="radio" checked={!voucher} onChange={() => setVoucher('')} /> No voucher</label>
-        {vouchers.map(v => <label key={v.id} className={`opt ${voucher === v.id ? 'on' : ''}`}><input type="radio" checked={voucher === v.id} onChange={() => setVoucher(v.id)} /> S$20 Kessora Voucher · {v.code} {sub < 60 && <span className="tiny muted">(min spend S$60)</span>}</label>)}
-        {!vouchers.length && <p className="tiny muted">No vouchers in your wallet. <Link to={L.reward('voucher-20')} className="copper">Redeem one for 2,000 pts</Link>.</p>}</>}
+        {vouchers.map(v => <label key={v.id} className={`opt ${voucher === v.id ? 'on' : ''}`}><input type="radio" checked={voucher === v.id} onChange={() => setVoucher(v.id)} /> {rewardById(v.rewardId)?.name} · {v.code} {sub < (rewardById(v.rewardId)?.minSpend ?? 0) && <span className="tiny muted">(min spend S${rewardById(v.rewardId)?.minSpend})</span>}</label>)}
+        {!vouchers.length && <p className="tiny muted">No vouchers in your wallet. <Link to={L.reward('voucher-20')} className="copper">Redeem one from 2,000 pts</Link>.</p>}</>}
       {state.member && !state.orders.length && <><h3 style={{ fontSize: 20, margin: '18px 0 8px' }}>Refer & Glow</h3><div className="field"><label className="label">Friend's referral code · {state.admin.friendDiscount ?? 15}% off your first order</label><input className="input" value={refCode} onChange={e => setRefCode(e.target.value.toUpperCase())} placeholder="e.g. AMELIA-GLOW" style={{ maxWidth: 280 }} />{friendOk && <p className="tiny copper" style={{ marginTop: 6 }}>Friend discount applied. Your friend is rewarded once this order qualifies.</p>}</div></>}
       <h3 style={{ fontSize: 20, margin: '18px 0 8px' }}>Payment</h3>
       {[['card', 'Credit or debit card'], ['paynow', 'PayNow'], ['apple', 'Apple Pay / Google Pay']].map(([k, l]) => <label key={k} className={`opt ${pay === k ? 'on' : ''}`}><input type="radio" checked={pay === k} onChange={() => setPay(k)} /> {l}</label>)}

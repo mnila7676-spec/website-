@@ -6,6 +6,7 @@ import App from './App'
 import '@/styles/base.css'
 import '@/styles/site.css'
 import '@/styles/app.css'
+import '@/styles/app-k7.css'
 import '@/styles/admin.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

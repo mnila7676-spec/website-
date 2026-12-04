@@ -10,8 +10,9 @@ import { productById } from '@/data/products'
 import { n } from '@/lib/format'
 import { SpinCard } from './Spin'
 import { RaceCard } from './Race'
+import { GAMES } from '@/data/games'
 
-export function MissionList() {
+export function MissionList({ skip = [] }: { skip?: string[] } = {}) {
   const { state, d, actions } = useStore(); const L = useLinks(); const nav = useNavigate(); const m = state.member
   const today = new Date().toISOString().slice(0, 10); const done = state.missionsDone[today] ?? []; const log = state.routineLog[today] ?? {}
   const pts = (id: string) => state.admin.missionPoints[id] ?? MISSIONS.find(x => x.id === id)?.points ?? 0
@@ -22,11 +23,15 @@ export function MissionList() {
     { id: 'learn', icon: 'book', title: 'Learn & Earn: ' + (['Barrier care 101', 'Layering serums', 'Why SPF every day', 'Vitamin C, explained', 'To double cleanse or not', 'Skincare in humid climates'].find((t, i) => !state.lessonsDone.includes(['barrier', 'layering', 'spf', 'vitc', 'double-cleanse', 'humidity'][i])) ?? 'All lessons done'), sub: 'Read and pass a quick check', pts: pts('learn'), done: done.includes('learn'), go: () => nav(L.app ? '/app/learn' : '/learn') },
     { id: 'review', icon: 'star', title: 'Review your last purchase', sub: state.orders.length ? 'Verified reviews earn points' : 'After your first order', pts: pts('review'), done: done.includes('review'), go: () => { const last = state.orders[0]?.items.find(i => !i.gift); const slug = last ? productById(last.productId)?.slug : undefined; nav(slug ? L.product(slug) : L.shop) } },
   ]
+  const gamesDone = state.games?.rewarded[today] ?? []
+  rows.splice(3, 0,
+    { id: 'dive', icon: 'droplet', title: 'Play Glow Dive', sub: gamesDone.includes('dive:target') ? 'Target reached today' : `Beat ${n(GAMES.dive.target)} for +${GAMES.dive.targetPts} more`, pts: GAMES.dive.playPts, done: gamesDone.includes('dive:play'), go: () => nav('/app/play/dive') },
+    { id: 'crush', icon: 'sparkle', title: 'Play Beauty Crush', sub: gamesDone.includes('crush:target') ? 'Target reached today' : `Beat ${n(GAMES.crush.target)} for +${GAMES.crush.targetPts} more`, pts: GAMES.crush.playPts, done: gamesDone.includes('crush:play'), go: () => nav('/app/play/crush') })
   if (m && !m.skinProfile) rows.push({ id: 'skin-profile', icon: 'face', title: 'Complete your skin profile', sub: 'Better recommendations', pts: pts('skin-profile'), done: false, go: () => nav(L.app ? '/app/profile/skin' : '/skin-solutions') })
-  rows.push({ id: 'refer', icon: 'users', title: 'Refer & Glow', sub: 'Give the glow · points once their order qualifies', pts: pts('refer'), done: false, go: () => nav(L.app ? '/app/profile/referrals' : '/account/referrals') })
+  rows.push({ id: 'refer', icon: 'users', title: 'Refer & Glow', sub: 'Give the glow · points once their order qualifies', pts: state.admin.referralReward ?? 1500, done: false, go: () => nav(L.app ? '/app/profile/referrals' : '/account/referrals') })
   if (m && !m.storeVisited) rows.push({ id: 'visit', icon: 'store', title: 'Visit Kessora', sub: 'Scan the store code', pts: pts('visit'), done: false, go: () => actions.storeVisit() })
   return <div>
-    {rows.map(r => <div key={r.id} className="mission-row"><span className="act-icon"><Icon name={r.icon} className="icon-sm" /></span><div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13.5, display: 'block' }}>{r.title}</b><small className="muted" style={{ fontSize: 11.5 }}>{r.sub}</small></div><span className="mpts">+{r.pts} pts</span>{r.done ? <span className="mdone"><Icon name="check" className="icon-sm" /></span> : <button className="mgo" onClick={m ? r.go : () => nav(L.join)} aria-label="Go"><Icon name="chevron" className="icon-sm" /></button>}</div>)}
+    {rows.filter(r => !skip.includes(r.id)).map(r => <div key={r.id} className="mission-row"><span className="act-icon"><Icon name={r.icon} className="icon-sm" /></span><div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13.5, display: 'block' }}>{r.title}</b><small className="muted" style={{ fontSize: 11.5 }}>{r.sub}</small></div><span className="mpts">+{r.pts} pts</span>{r.done ? <span className="mdone"><Icon name="check" className="icon-sm" /></span> : <button className="mgo" onClick={m ? r.go : () => nav(L.join)} aria-label="Go"><Icon name="chevron" className="icon-sm" /></button>}</div>)}
     {m && <p className="tiny muted" style={{ marginTop: 8 }}>Engagement points today: {n(d.engagementToday)} of {DAILY_ENGAGEMENT_CAP}. Tasks reset at midnight SGT.</p>}
   </div>
 }

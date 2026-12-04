@@ -60,10 +60,10 @@ export function AppSpin() {
           <circle cx={C} cy={C} r={R + 6} fill="#1d1a17" />
           <circle cx={C} cy={C} r={R + 3} fill="none" stroke="#c98a5e" strokeWidth="1.5" />
           {SPIN_PRIZES.map((p, i) => <path key={p.id} d={seg(i)} fill={p.rare ? '#6b1f3f' : i % 2 ? '#f2e2d3' : '#fbf8f3'} stroke="#d9cfc2" strokeWidth="1" />)}
-          {SPIN_PRIZES.map((p, i) => <g key={p.id + 'l'} transform={`rotate(${i * SEG} ${C} ${C})`}><text x={C} y={48} textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontSize={p.kind === 'points' ? 30 : 20} fontWeight="600" fill={p.rare ? '#f0d8a8' : '#1d1a17'}>{p.label}</text><text x={C} y={66} textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="9" letterSpacing="1" fill={p.rare ? '#f0d8a8' : '#7d7168'}>{p.short}</text></g>)}
+          {SPIN_PRIZES.map((p, i) => <g key={p.id + 'l'} transform={`rotate(${i * SEG} ${C} ${C})`}><text x={C} y={48} textAnchor="middle" fontFamily="Jost, sans-serif" fontSize={p.kind === 'points' ? 30 : 20} fontWeight="600" fill={p.rare ? '#f0d8a8' : '#1d1a17'}>{p.label}</text><text x={C} y={66} textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="9" letterSpacing="1" fill={p.rare ? '#f0d8a8' : '#7d7168'}>{p.short}</text></g>)}
           {SPIN_PRIZES.map((_, i) => { const [x, y] = pt(i * SEG + SEG / 2, R); return <circle key={i} cx={x} cy={y} r={3} fill="#c98a5e" /> })}
           <circle cx={C} cy={C} r={34} fill="url(#hub)" stroke="#f0d8a8" strokeWidth="2" />
-          <text x={C} y={C + 8} textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontSize="30" fontWeight="600" fill="#fff">L</text>
+          <text x={C} y={C + 8} textAnchor="middle" fontFamily="Jost, sans-serif" fontSize="26" fontWeight="400" fill="#fff">K</text>
         </svg>
       </div>
     </div>

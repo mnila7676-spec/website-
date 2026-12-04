@@ -2,11 +2,12 @@ import React, { createContext, useContext, useEffect, useMemo, useReducer, useRe
 import type { State, Member, RacePick, LedgerEntry, CartItem, Order, Redemption, Review, Referral, AuditEntry, UserActivity, AdminSettings } from './types'
 import { PRODUCTS, productById, POINTS_PER_DOLLAR, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/data/products'
 import { REWARDS, rewardById } from '@/data/rewards'
-import { TIERS, tierFor, nextTier, MILESTONES, MISSIONS, STREAK_BONUS, DAILY_ENGAGEMENT_CAP, WELCOME_POINTS, WEEKLY_CHALLENGES, ACHIEVEMENTS, LESSONS, LEADERBOARD_PURCHASE_CAP, SPIN_PRIZES, REFERRAL_MILESTONES, REFERRAL_STATES, DEFAULT_THRESHOLDS, FIRST_PURCHASE_BONUS, REFERRAL_REWARD, FRIEND_DISCOUNT, QUALIFICATION_DAYS } from '@/data/club'
+import { TIERS, tierFor, nextTier, MILESTONES, MISSIONS, STREAK_BONUS, DAILY_ENGAGEMENT_CAP, MONTHLY_ENGAGEMENT_CAP, WELCOME_POINTS, WEEKLY_CHALLENGES, ACHIEVEMENTS, LESSONS, LEADERBOARD_PURCHASE_CAP, SPIN_PRIZES, REFERRAL_MILESTONES, REFERRAL_STATES, DEFAULT_THRESHOLDS, FIRST_PURCHASE_BONUS, REFERRAL_REWARD, FRIEND_DISCOUNT, QUALIFICATION_DAYS } from '@/data/club'
+import { GAMES, dailyBoard, type GameId } from '@/data/games'
 import type { ReferralStatus } from '@/data/club'
 import { LEADERS } from '@/data/community'
 
-const KEY = 'kessora-glow-club-v2'
+const KEY = 'kessora-glow-club-v3'
 export const uid = () => Math.random().toString(36).slice(2, 10)
 export const today = (d = new Date()) => d.toISOString().slice(0, 10)
 const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d }
@@ -20,13 +21,13 @@ const defaultAdmin = (): AdminSettings => ({
   rewardStock: Object.fromEntries(REWARDS.map(r => [r.id, r.stock])),
   hiddenActivity: [], approvedActivity: ['a16'], activityTypes: { redeem: true, earn: true, tier: true, streak: true, milestone: true, order: true, achievement: true },
   announcement: '',
-  pointsPerDollar: POINTS_PER_DOLLAR, welcomePoints: WELCOME_POINTS, firstPurchaseBonus: FIRST_PURCHASE_BONUS, referralReward: REFERRAL_REWARD, friendDiscount: FRIEND_DISCOUNT, qualificationDays: QUALIFICATION_DAYS, referralLimit: 20,
+  pointsPerDollar: POINTS_PER_DOLLAR, welcomePoints: WELCOME_POINTS, firstPurchaseBonus: FIRST_PURCHASE_BONUS, referralReward: REFERRAL_REWARD, friendDiscount: FRIEND_DISCOUNT, qualificationDays: QUALIFICATION_DAYS, referralLimit: 5,
   thresholds: { ...DEFAULT_THRESHOLDS },
-  race: { win: 100, podium: 500, dailyCap: 1000, freeEntries: 3, enabled: true },
+  race: { win: 10, podium: 40, dailyCap: 50, freeEntries: 3, enabled: true },
 })
 export const initialState = (): State => ({
   version: 1, member: null, ledger: [], cart: [], wishlist: [], orders: [], routine: { am: [], pm: [] }, routineLog: {}, checkins: [],
-  missionsDone: {}, lessonsDone: [], reviews: [], referrals: [], redemptions: [], savedRewards: [], achievements: {}, weeklyBonusClaimed: [], spins: {}, streakShields: 0, seenAchievements: [], race: { picks: [], entries: {} },
+  missionsDone: {}, lessonsDone: [], reviews: [], referrals: [], redemptions: [], savedRewards: [], achievements: {}, weeklyBonusClaimed: [], spins: {}, streakShields: 0, seenAchievements: [], race: { picks: [], entries: {} }, games: { best: {}, plays: {}, rewarded: {}, allTime: {} },
   userActivity: [], audit: [], admin: defaultAdmin(), prompts: { barDismissed: false, rewardReveal: false, giftDrawerSeenFor: [] },
 })
 
@@ -42,31 +43,29 @@ export function demoState(base: State): State {
   const add = (n: number, type: LedgerEntry['type'], source: string, points: number, note: string, lb = true) => L.push({ id: uid(), ts: isoDaysAgo(n), type, source, points, note, leaderboardEligible: lb })
   add(560, 'earn', 'welcome', 500, 'Welcome to Glow Club')
   add(555, 'earn', 'order', 1880, 'Order KS-1042 · The Complete 7')
-  add(555, 'earn', 'bonus', 1000, 'First purchase bonus')
-  add(540, 'earn', 'profile', 500, 'Skin profile completed')
+  add(555, 'earn', 'bonus', 500, 'First purchase bonus')
+  add(540, 'earn', 'profile', 200, 'Skin profile completed')
   add(520, 'earn', 'order', 850, 'Order KS-1103 · VC Glow Boost Dual-Action Serum')
-  add(490, 'earn', 'review', 250, 'Verified review · VC Glow Boost Dual-Action Serum')
+  add(490, 'earn', 'review', 150, 'Verified review · VC Glow Boost Dual-Action Serum')
   add(440, 'earn', 'order', 900, 'Order KS-1188 · PDRN Bounce & Firm Cream')
   add(380, 'earn', 'order', 2625, 'Order KS-1240 · The Essential 3')
-  add(350, 'earn', 'weekly', 500, '7-Day Barrier Reset completed')
+  add(350, 'earn', 'weekly', 150, '7-Day Barrier Reset completed')
   add(290, 'earn', 'order', 850, 'Order KS-1302 · VA Firming Micro-Sculpt Serum')
   add(260, 'earn', 'order', 725, 'Order KS-1355 · No Tox Firming Eye Cream')
   add(150, 'earn', 'order', 900, 'Order KS-1466 · PDRN Bounce & Firm Cream')
   add(120, 'earn', 'order', 850, 'Order KS-1520 · VC Glow Boost Dual-Action Serum')
   add(80, 'earn', 'order', 2625, 'Order KS-1588 · The Complete 7')
   add(40, 'earn', 'order', 725, 'Order KS-1634 · VC Glow Boost Dual-Action Serum')
-  add(30, 'earn', 'monthly', 1000, 'Glow Together completed')
+  add(30, 'earn', 'monthly', 300, 'Glow Together completed')
   const friends: [string, string, number][] = [['Sofia T.', 'sofia@example.com', 475], ['Chloe D.', 'chloe@example.com', 400], ['Mei Lin W.', 'mei@example.com', 330], ['Hannah K.', 'hannah@example.com', 260], ['Priya N.', 'priya@example.com', 200], ['Jasmine O.', 'jasmine@example.com', 140], ['Aisha R.', 'aisha@example.com', 90], ['Nadia S.', 'nadia@example.com', 35]]
-  const referrals: Referral[] = friends.map(([name, email, n], i) => { add(n, 'earn', 'referral', 1500, `Refer & Glow · ${name} qualified`); if (i + 1 === 3) add(n, 'earn', 'referral-bonus', 2500, 'Glow Circle · 3 friends bonus'); if (i + 1 === 5) add(n, 'earn', 'referral-bonus', 5000, 'Glow Giver · 5 friends bonus'); return { id: uid(), name, email, ts: isoDaysAgo(n + 12), status: 'rewarded' as ReferralStatus, rewardedAt: isoDaysAgo(n) } })
+  const referrals: Referral[] = friends.map(([name, email, n], i) => { add(n, 'earn', 'referral', 2000, `Refer & Glow · ${name} qualified`); if (i + 1 === 3) add(n, 'earn', 'referral-bonus', 1000, 'Glow Circle · 3 friends bonus'); if (i + 1 === 5) add(n, 'earn', 'referral-bonus', 2000, 'Glow Giver · 5 friends bonus'); return { id: uid(), name, email, ts: isoDaysAgo(n + 12), status: 'rewarded' as ReferralStatus, rewardedAt: isoDaysAgo(n) } })
   referrals.push({ id: uid(), name: 'Rina P.', email: 'rina@example.com', ts: isoDaysAgo(9), status: 'pending' }, { id: uid(), name: 'Tessa L.', email: 'tessa@example.com', ts: isoDaysAgo(3), status: 'registered' })
-  for (let d = 20; d >= 1; d--) { add(d, 'earn', 'checkin', 80 + (STREAK_BONUS[Math.min(7, 21 - d)] ?? 0), 'Daily check-in'); if (d % 2 === 0) add(d, 'earn', 'routine', 50, 'AM + PM routine'); if (d % 5 === 0) add(d, 'earn', 'learn', 100, 'Learn & Earn') }
-  add(410, 'spend', 'reward', -600, 'Redeemed · Coffee or Matcha')
-  add(320, 'spend', 'reward', -2000, 'Redeemed · S$20 Kessora Voucher')
-  add(240, 'spend', 'reward', -10000, 'Redeemed · Signature Facial')
-  add(170, 'spend', 'reward', -600, 'Redeemed · Coffee or Matcha')
-  add(100, 'spend', 'reward', -8500, 'Redeemed · Dinner for Two')
-  add(60, 'spend', 'reward', -2000, 'Redeemed · S$20 Kessora Voucher')
-  add(20, 'spend', 'reward', -1000, 'Redeemed · Express Delivery + Coffee')
+  for (let d = 20; d >= 1; d--) { add(d, 'earn', 'checkin', 5 + (STREAK_BONUS[Math.min(7, 21 - d)] ?? 0), 'Daily check-in'); if (d % 2 === 0) add(d, 'earn', 'routine', 10, 'AM + PM routine'); if (d % 5 === 0) add(d, 'earn', 'learn', 15, 'Learn & Earn') }
+  add(410, 'spend', 'reward', -1200, 'Redeemed · Coffee or Matcha')
+  add(320, 'spend', 'reward', -4000, 'Redeemed · S$20 Kessora Voucher')
+  add(240, 'spend', 'reward', -9000, 'Redeemed · Kessora Discovery Set')
+  add(170, 'spend', 'reward', -1200, 'Redeemed · Coffee or Matcha')
+  add(20, 'spend', 'reward', -2000, 'Redeemed · Express Delivery + Coffee')
   // Land on the proposal's 12,480 balance: expire or bonus the remainder
   const bal = L.reduce((t, e) => t + e.points, 0); const diff = bal - 12480
   if (diff > 0) add(15, 'expire', 'expiry', -diff, 'Points expired · earned over 12 months ago', false)
@@ -80,12 +79,11 @@ export function demoState(base: State): State {
     { id: 'KS-1466', ts: isoDaysAgo(150), items: [{ productId: 'cream', qty: 1, price: 108 }], subtotal: 108, discount: 0, shipping: 0, total: 108, status: 'delivered', pointsEarned: 1350, address: '12 Duxton Hill #03-01', pointsAt: 1.25 },
   ]
   const redemptions: Redemption[] = [
-    { id: uid(), rewardId: 'coffee', ts: isoDaysAgo(20), points: 600, status: 'used', code: 'GLOW-7F2K' },
-    { id: uid(), rewardId: 'express-delivery', ts: isoDaysAgo(20), points: 400, status: 'approved', code: 'EXP-9A1M' },
-    { id: uid(), rewardId: 'facial', ts: isoDaysAgo(240), points: 10000, status: 'used', code: 'FAC-2K1P' },
-    { id: uid(), rewardId: 'dinner', ts: isoDaysAgo(100), points: 8500, status: 'used', code: 'DIN-8H3Q' },
-    { id: uid(), rewardId: 'voucher-20', ts: isoDaysAgo(60), points: 2000, status: 'used', code: 'LUM-20-4TQ' },
-    { id: uid(), rewardId: 'coffee', ts: isoDaysAgo(100), points: 600, status: 'used', code: 'GLOW-2B8X' },
+    { id: uid(), rewardId: 'coffee', ts: isoDaysAgo(20), points: 1200, status: 'used', code: 'GLOW-7F2K' },
+    { id: uid(), rewardId: 'express-delivery', ts: isoDaysAgo(20), points: 800, status: 'approved', code: 'EXP-9A1M' },
+    { id: uid(), rewardId: 'coffee', ts: isoDaysAgo(170), points: 1200, status: 'used', code: 'GLOW-2B8X' },
+    { id: uid(), rewardId: 'ritual-set', ts: isoDaysAgo(240), points: 9000, status: 'used', code: 'SET-2K1P' },
+    { id: uid(), rewardId: 'voucher-20', ts: isoDaysAgo(320), points: 4000, status: 'used', code: 'KES-20-4TQ' },
   ]
   const ach: Record<string, string> = { 'first-glow': isoDaysAgo(500), 'glow-getter': isoDaysAgo(420), 'spa-retreat': isoDaysAgo(150), 'ritual-regular': isoDaysAgo(0), 'streak-7': isoDaysAgo(0), 'review-maven': isoDaysAgo(490), 'referral-circle': isoDaysAgo(470), 'barrier-reset': isoDaysAgo(350), 'first-order': isoDaysAgo(555), 'first-redeem': isoDaysAgo(410), 'radiant': isoDaysAgo(420), 'luminous': isoDaysAgo(150), 'weekend-ready': isoDaysAgo(120), 'referral-3': isoDaysAgo(330), 'referral-5': isoDaysAgo(200), 'glow-together': isoDaysAgo(30), 'skin-profile': isoDaysAgo(540), 'complete-ritual': isoDaysAgo(380), 'routine-builder': isoDaysAgo(550), 'store-visit': isoDaysAgo(300), 'learner': isoDaysAgo(300), 'anniversary': isoDaysAgo(188), 'first-spin': isoDaysAgo(3), 'race-first': isoDaysAgo(2) }
   return {
@@ -133,6 +131,7 @@ type Action =
   | { type: 'STREAK_PROTECT'; month: string; day: string; useShield?: boolean }
   | { type: 'SPIN'; prizeId: string }
   | { type: 'SEEN_ACHIEVEMENTS'; ids: string[] }
+  | { type: 'GAME_RESULT'; game: GameId; score: number; rewards: string[] }
   | { type: 'RACE_PICK'; pick: RacePick }
   | { type: 'RACE_SETTLE'; roundId: string; result: string[]; points: number }
   | { type: 'RESET' }
@@ -203,8 +202,17 @@ function reducer(s: State, a: Action): State {
     case 'RACE_PICK': { const d = today(); const ex = s.race.picks.find(p => p.roundId === a.pick.roundId); const used = s.race.entries[d] ?? 0; return { ...s, race: { picks: ex ? s.race.picks.map(p => p.roundId === a.pick.roundId ? { ...p, win: a.pick.win, podium: a.pick.podium } : p) : [a.pick, ...s.race.picks].slice(0, 100), entries: ex ? s.race.entries : { ...s.race.entries, [d]: used + 1 } } } }
     case 'RACE_SETTLE': {
       const pick = s.race.picks.find(p => p.roundId === a.roundId); if (!pick || pick.settled) return s
-      const ledger = a.points > 0 ? [...s.ledger, { id: uid(), ts: new Date().toISOString(), type: 'earn' as const, source: 'race', points: a.points, note: `Glow Race ${a.roundId} · called ${BALL_NAME(pick.win)}${pick.podium && a.points >= (s.admin.race?.podium ?? 500) ? ' · exact podium' : ''}`, leaderboardEligible: true }] : s.ledger
+      const ledger = a.points > 0 ? [...s.ledger, { id: uid(), ts: new Date().toISOString(), type: 'earn' as const, source: 'race', points: a.points, note: `Glow Race ${a.roundId} · called ${BALL_NAME(pick.win)}${pick.podium && a.points >= (s.admin.race?.podium ?? 40) ? ' · exact podium' : ''}`, leaderboardEligible: true }] : s.ledger
       return { ...s, ledger, race: { ...s.race, picks: s.race.picks.map(p => p.roundId === a.roundId ? { ...p, settled: true, result: a.result, points: a.points } : p) } }
+    }
+    case 'GAME_RESULT': {
+      const d = today(); const g = s.games ?? { best: {}, plays: {}, rewarded: {}, allTime: {} }
+      return { ...s, games: {
+        best: { ...g.best, [d]: { ...g.best[d], [a.game]: Math.max(g.best[d]?.[a.game] ?? 0, a.score) } },
+        plays: { ...g.plays, [d]: { ...g.plays[d], [a.game]: (g.plays[d]?.[a.game] ?? 0) + 1 } },
+        rewarded: { ...g.rewarded, [d]: Array.from(new Set([...(g.rewarded[d] ?? []), ...a.rewards])) },
+        allTime: { ...g.allTime, [a.game]: Math.max(g.allTime[a.game] ?? 0, a.score) },
+      } }
     }
     case 'RESET': return initialState()
     default: return s
@@ -224,8 +232,10 @@ export function derive(s: State) {
   const lifetime = earned
   const successfulReferrals = s.referrals.filter(r => r.status === 'rewarded').length
   const thresholds = s.admin.thresholds ?? DEFAULT_THRESHOLDS
-  const tier = tierFor(lifetime, successfulReferrals, thresholds)
-  const next = nextTier(lifetime, successfulReferrals, thresholds)
+  // Tier points come only from purchases and qualified referrals, so play and check-ins cannot buy a tier
+  const tierPoints = s.ledger.filter(e => ['order', 'referral', 'referral-bonus'].includes(e.source) && e.type !== 'pending').reduce((t, e) => t + e.points, 0)
+  const tier = tierFor(tierPoints, successfulReferrals, thresholds)
+  const next = nextTier(tierPoints, successfulReferrals, thresholds)
   const pointsPerDollar = s.admin.pointsPerDollar ?? POINTS_PER_DOLLAR
   const nextMilestone = MILESTONES.find(m => m.points > lifetime) ?? null
   const cartCount = s.cart.reduce((t, c) => t + c.qty, 0)
@@ -237,7 +247,9 @@ export function derive(s: State) {
   const routineCheckins = Object.values(s.routineLog).reduce((t, r) => t + (r.am ? 1 : 0) + (r.pm ? 1 : 0), 0)
   const wk = weekKey()
   const weekRoutines = Object.entries(s.routineLog).filter(([k]) => k >= wk).reduce((t, [, r]) => t + (r.am ? 1 : 0) + (r.pm ? 1 : 0), 0)
-  const engagementToday = s.ledger.filter(e => e.ts.slice(0, 10) === d && e.points > 0 && !['order', 'welcome', 'referral', 'referral-bonus', 'weekly', 'monthly', 'adjust', 'milestone', 'bonus', 'profile'].includes(e.source)).reduce((t, e) => t + e.points, 0)
+  const NON_ENGAGEMENT = ['order', 'welcome', 'referral', 'referral-bonus', 'weekly', 'monthly', 'adjust', 'milestone', 'bonus', 'profile', 'review']
+  const engagementToday = s.ledger.filter(e => e.ts.slice(0, 10) === d && e.points > 0 && !NON_ENGAGEMENT.includes(e.source)).reduce((t, e) => t + e.points, 0)
+  const engagementMonth = s.ledger.filter(e => e.ts.slice(0, 7) === d.slice(0, 7) && e.points > 0 && !NON_ENGAGEMENT.includes(e.source)).reduce((t, e) => t + e.points, 0)
   const weekly = leaderboardPoints(s, wk)
   const expiring = Math.min(balance, 1200)
   const spunToday = !!s.spins[d]
@@ -245,7 +257,7 @@ export function derive(s: State) {
   const raceEntriesToday = s.race.entries[d] ?? 0
   const raceEntriesAllowed = (s.admin.race?.freeEntries ?? 3) + TIERS.findIndex(t => t.key === tier.key)
   const racePointsToday = s.ledger.filter(e => e.ts.slice(0, 10) === d && e.source === 'race').reduce((t, e) => t + e.points, 0)
-  return { raceEntriesToday, raceEntriesAllowed, racePointsToday, spunToday, spinStreak, successfulReferrals, thresholds, pointsPerDollar, nextReward, balance, earned, redeemed, pending, held, available: balance - held, lifetime, tier, next, nextMilestone, cartCount, cartSubtotal, missionsToday, checkedInToday, streak, routineCheckins, weekRoutines, engagementToday, weeklyPoints: weekly, expiring }
+  return { tierPoints, engagementMonth, raceEntriesToday, raceEntriesAllowed, racePointsToday, spunToday, spinStreak, successfulReferrals, thresholds, pointsPerDollar, nextReward, balance, earned, redeemed, pending, held, available: balance - held, lifetime, tier, next, nextMilestone, cartCount, cartSubtotal, missionsToday, checkedInToday, streak, routineCheckins, weekRoutines, engagementToday, weeklyPoints: weekly, expiring }
 }
 function computeStreak(checkins: string[]) {
   if (!checkins.length) return 0
@@ -278,7 +290,7 @@ interface Toast { id: string; msg: string; icon?: string; copper?: boolean }
 const StoreCtx = createContext<Ctx | null>(null)
 
 function load(): State {
-  try { const raw = localStorage.getItem(KEY); if (raw) { const p = JSON.parse(raw); if (p && p.version === 1) return { ...initialState(), ...p, race: p.race ?? { picks: [], entries: {} }, admin: { ...defaultAdmin(), ...(p.admin ?? {}), race: { ...defaultAdmin().race, ...(p.admin?.race ?? {}) } } } } } catch {}
+  try { const raw = localStorage.getItem(KEY); if (raw) { const p = JSON.parse(raw); if (p && p.version === 1) return { ...initialState(), ...p, race: p.race ?? { picks: [], entries: {} }, games: p.games ?? { best: {}, plays: {}, rewarded: {}, allTime: {} }, admin: { ...defaultAdmin(), ...(p.admin ?? {}), race: { ...defaultAdmin().race, ...(p.admin?.race ?? {}) } } } } } catch {}
   return initialState()
 }
 
@@ -309,8 +321,8 @@ function makeActions(dispatch: React.Dispatch<Action>, get: () => State, toast: 
   const audit = (actor: string, action: string, detail: string) => dispatch({ type: 'AUDIT', entry: { id: uid(), ts: new Date().toISOString(), actor, action, detail } })
   const missionPts = (id: string) => get().admin.missionPoints[id] ?? MISSIONS.find(m => m.id === id)?.points ?? 0
   const earnCapped = (source: string, points: number, note: string) => {
-    const d = derive(get()); const room = Math.max(0, DAILY_ENGAGEMENT_CAP - d.engagementToday); const p = Math.min(points, room)
-    if (p <= 0) { toast('Daily engagement limit reached. Points resume tomorrow.'); return 0 }
+    const d = derive(get()); const room = Math.max(0, Math.min(DAILY_ENGAGEMENT_CAP - d.engagementToday, MONTHLY_ENGAGEMENT_CAP - d.engagementMonth)); const p = Math.min(points, room)
+    if (p <= 0) { toast(d.engagementMonth >= MONTHLY_ENGAGEMENT_CAP ? 'Monthly engagement limit reached. Points resume next month.' : 'Daily engagement limit reached. Points resume tomorrow.'); return 0 }
     dispatch({ type: 'EARN', source, points: p, note }); return p
   }
   return {
@@ -326,7 +338,8 @@ function makeActions(dispatch: React.Dispatch<Action>, get: () => State, toast: 
       const s = get(); const d = derive(s); const items = s.cart.map(c => ({ productId: c.productId, qty: c.qty, price: c.gift ? 0 : (productById(c.productId)?.price ?? 0), gift: c.gift }))
       const subtotal = items.reduce((t, i) => t + i.price * i.qty, 0)
       const friend = !!(s.member && !s.orders.length && opts.referralCode && /-GLOW$/i.test(opts.referralCode.trim()) && opts.referralCode.trim().toUpperCase() !== s.member.referralCode)
-      const discount = (opts.voucher ? 20 : 0) + (friend ? Math.round(subtotal * (s.admin.friendDiscount ?? FRIEND_DISCOUNT) / 100) : 0)
+      const vr = opts.voucher ? rewardById(opts.voucher.rewardId) : null
+      const discount = (vr && subtotal >= (vr.minSpend ?? 0) ? (vr.voucherValue ?? 0) : 0) + (friend ? Math.round(subtotal * (s.admin.friendDiscount ?? FRIEND_DISCOUNT) / 100) : 0)
       const shipping = opts.express ? 0 : subtotal >= FREE_SHIPPING_THRESHOLD || d.tier.key === 'luminous' || d.tier.key === 'ambassador' ? 0 : SHIPPING_FEE
       const total = Math.max(0, subtotal - discount + shipping)
       const mult = s.member ? d.tier.multiplier : 0
@@ -443,6 +456,8 @@ function makeActions(dispatch: React.Dispatch<Action>, get: () => State, toast: 
       const s = get(); const d = derive(s); const r = rewardById(rewardId); if (!r || !s.member) { toast('Join Glow Club to redeem rewards'); return null }
       const stock = s.admin.rewardStock[r.id]; if (stock !== null && stock !== undefined && stock <= 0) { toast('This reward is currently out of stock'); return null }
       if (r.minTier && TIERS.findIndex(t => t.key === d.tier.key) < TIERS.findIndex(t => t.key === r.minTier)) { toast(`Available from ${TIERS.find(t => t.key === r.minTier)?.name}`); return null }
+      if (r.limit) { const since = Date.now() - r.limit.days * 864e5; const used = s.redemptions.filter(x => x.rewardId === r.id && x.status !== 'rejected' && new Date(x.ts).getTime() > since).length; if (used >= r.limit.count) { toast(`Limit reached: ${r.limit.count} every ${r.limit.days} days for this reward`); return null } }
+      if (r.requiresApproval) { const ageDays = (Date.now() - new Date(s.member.joinedAt).getTime()) / 864e5; const need = r.id === 'japan' ? 365 : 30; if (ageDays < need) { toast(`Available once your membership is ${need} days old`); return null } }
       if (d.available < r.points) { toast(`You need ${(r.points - d.available).toLocaleString()} more points`); return null }
       const code = (r.id.slice(0, 3).toUpperCase() + '-' + uid().slice(0, 4).toUpperCase())
       const red: Redemption = { id: uid(), rewardId, ts: new Date().toISOString(), points: r.points, status: r.requiresApproval ? 'pending' : 'approved', code }
@@ -481,7 +496,7 @@ function makeActions(dispatch: React.Dispatch<Action>, get: () => State, toast: 
     },
     raceSettle(roundId: string, result: string[]) {
       const s = get(); const pick = s.race.picks.find(p => p.roundId === roundId); if (!pick || pick.settled || !s.member) return
-      const cfg = s.admin.race ?? { win: 100, podium: 500, dailyCap: 1000 }
+      const cfg = s.admin.race ?? { win: 10, podium: 40, dailyCap: 50 }
       let pts = 0; if (pick.win === result[0]) pts += cfg.win; if (pick.podium && pick.podium.join() === result.slice(0, 3).join()) pts += cfg.podium
       const d = derive(s); pts = Math.max(0, Math.min(pts, cfg.dailyCap - d.racePointsToday))
       dispatch({ type: 'RACE_SETTLE', roundId, result, points: pts })
@@ -489,6 +504,31 @@ function makeActions(dispatch: React.Dispatch<Action>, get: () => State, toast: 
       if (pts > 0) { dispatch({ type: 'ACHIEVE', id: 'race-first' }); if (pick.podium && pick.podium.join() === result.slice(0, 3).join()) { dispatch({ type: 'ACHIEVE', id: 'race-podium' }); activity('earn', 'called an exact Glow Race podium', 'crown') } else activity('earn', `called the Glow Race winner`, 'flame'); toast(`${BALL_NAME(result[0])} wins · +${pts} pts`, { icon: 'flame', copper: true }) }
       else toast(`${BALL_NAME(result[0])} wins. Better luck next race.`, { icon: 'flame' })
       audit('system', 'race.settle', `${roundId} · ${result[0]} · ${s.member.firstName} +${pts}`)
+    },
+    /* Daily games: free to play, best score of the day counts, points once per game per day */
+    gameFinish(game: GameId, score: number, meta: { depth?: number; catches?: number; chain?: number } = {}) {
+      const s = get(); const d0 = today(); const cfg = GAMES[game]; const g = s.games ?? { best: {}, plays: {}, rewarded: {}, allTime: {} }
+      const prevBest = g.best[d0]?.[game] ?? 0; const best = Math.max(prevBest, score)
+      const already = g.rewarded[d0] ?? []; const rewards: string[] = []; let points = 0
+      if (s.member) {
+        if (!already.includes(`${game}:play`)) { points += earnCapped('game', cfg.playPts, `${cfg.name} · daily play`); rewards.push(`${game}:play`) }
+        if (score >= cfg.target && !already.includes(`${game}:target`)) { points += earnCapped('game', cfg.targetPts, `${cfg.name} · daily target reached`); rewards.push(`${game}:target`) }
+      }
+      dispatch({ type: 'GAME_RESULT', game, score, rewards })
+      const you = s.member ? { name: s.member.nickname || `${s.member.firstName} ${s.member.lastName[0] ?? ''}.`, initials: (s.member.firstName[0] + (s.member.lastName[0] ?? '')).toUpperCase(), score: best } : { name: 'You', initials: 'YO', score: best }
+      const board = dailyBoard(game, d0, you, s.demoSeeded ? 'Amelia K.' : undefined); const rank = board.find(r => r.you)?.rank ?? null
+      if (s.member) {
+        dispatch({ type: 'ACHIEVE', id: game === 'dive' ? 'dive-first' : 'crush-first' })
+        if (game === 'dive' && (meta.depth ?? 0) >= 300) dispatch({ type: 'ACHIEVE', id: 'dive-deep' })
+        if (game === 'dive' && (meta.catches ?? 0) >= 10) dispatch({ type: 'ACHIEVE', id: 'dive-full' })
+        if (game === 'crush' && (meta.chain ?? 0) >= 4) dispatch({ type: 'ACHIEVE', id: 'crush-combo' })
+        if (score >= cfg.target) dispatch({ type: 'ACHIEVE', id: 'target-hit' })
+        const other: GameId = game === 'dive' ? 'crush' : 'dive'; if ((g.plays[d0]?.[other] ?? 0) > 0) dispatch({ type: 'ACHIEVE', id: 'daily-double' })
+        if (rank && rank <= 3) { dispatch({ type: 'ACHIEVE', id: 'board-top3' }); if (prevBest < score) activity('earn', `reached #${rank} on the ${cfg.name} daily board`, 'crown') }
+        if (rank === 1) dispatch({ type: 'ACHIEVE', id: 'board-first' })
+        audit('system', 'game.finish', `${cfg.name} · ${s.member.firstName} · ${score} · rank ${rank ?? '-'} · +${points}`)
+      }
+      return { points, rank, best, isBest: score >= best && score > prevBest, board }
     },
     prompt(patch: Partial<State['prompts']>) { dispatch({ type: 'PROMPT', patch }) },
     /* Admin */
@@ -514,7 +554,7 @@ const money = (n: number) => `S$${n}`
 function checkAchievements(s: State, d: ReturnType<typeof derive>, dispatch: React.Dispatch<Action>, toast: Ctx['toast']) {
   if (!s.member) return
   const unlock = (id: string) => { if (!s.achievements[id]) { dispatch({ type: 'ACHIEVE', id }); const a = ACHIEVEMENTS.find(x => x.id === id); if (a) toast(`Badge unlocked · ${a.name}`, { icon: 'medal', copper: true }) } }
-  if (d.lifetime >= 2500) unlock('first-glow'); if (d.lifetime >= 5000) unlock('glow-getter'); if (d.lifetime >= 10000) unlock('spa-retreat'); if (d.lifetime >= 20000) unlock('weekend-ready'); if (d.lifetime >= 50000) unlock('japan-bound')
+  if (d.lifetime >= 2500) unlock('first-glow'); if (d.lifetime >= 5000) unlock('glow-getter'); if (d.lifetime >= 10000) unlock('spa-retreat'); if (d.lifetime >= 20000) unlock('weekend-ready'); if (d.lifetime >= 50000) unlock('japan-bound'); if (d.lifetime >= 150000) unlock('grand-glow')
   if (['radiant', 'luminous', 'ambassador'].includes(d.tier.key) || d.lifetime >= d.thresholds.radiant) unlock('radiant'); if (d.lifetime >= d.thresholds.luminous) unlock('luminous')
   const refs = d.successfulReferrals; if (refs >= 1) unlock('referral-circle'); if (refs >= 3) unlock('referral-3'); if (refs >= 5) unlock('referral-5'); if (refs >= d.thresholds.ambassador) unlock('ambassador'); if (refs >= 25) unlock('referral-25'); if (refs >= 50) unlock('referral-50')
   if (d.routineCheckins >= 7) unlock('ritual-regular'); if (d.routineCheckins >= 30) unlock('ritual-devotee')
@@ -524,7 +564,8 @@ function checkAchievements(s: State, d: ReturnType<typeof derive>, dispatch: Rea
   if (computeStreak(Object.keys(s.spins)) >= 7) unlock('spin-7')
   if (s.orders.length) unlock('first-order'); if (s.redemptions.length) unlock('first-redeem'); if (s.redemptions.filter(r => r.rewardId === 'coffee').length >= 5) unlock('coffee-club')
   const owned = new Set(s.orders.flatMap(o => o.items.flatMap(i => productById(i.productId)?.includes ?? [i.productId])))
-  if (['cleanser', 'essence', 'serum', 'cream'].every(p => owned.has(p))) unlock('complete-ritual')
+  if (['essence', 'serum', 'cream'].every(p => owned.has(p))) unlock('complete-ritual')
+  if (['cleanser', 'essence', 'serum', 'sculpt-serum', 'renew-serum', 'eye-cream', 'cream'].every(p => owned.has(p))) unlock('complete-7')
   const pmNights = [0, 1, 2, 3, 4, 5, 6].every(n => s.routineLog[today(daysAgo(n))]?.pm); if (pmNights) unlock('night-owl')
   if (s.member.joinedAt && Date.now() - new Date(s.member.joinedAt).getTime() > 365 * 864e5) unlock('anniversary')
 }

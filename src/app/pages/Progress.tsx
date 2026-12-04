@@ -20,6 +20,8 @@ export function AppJourney() {
   </div>
 }
 
+const BADGE_GROUPS: [string, string][] = [['milestone', 'Milestones'], ['routine', 'Ritual'], ['play', 'Play'], ['referral', 'Refer & Glow'], ['community', 'Community'], ['learning', 'Learning']]
+
 export function AppAchievements() {
   const { state } = useStore(); const unlocked = Object.keys(state.achievements).length
   const latest = Object.entries(state.achievements).sort((a, b) => b[1].localeCompare(a[1]))[0]
@@ -27,13 +29,16 @@ export function AppAchievements() {
   return <div className="screen">
     <Head title="Achievements" />
     <p className="small muted text-center" style={{ marginBottom: 16 }}>{unlocked} of {ACHIEVEMENTS.length} unlocked</p>
-    <div className="badge-grid">{[...ACHIEVEMENTS].sort((a, b) => (state.achievements[b.id] ? 1 : 0) - (state.achievements[a.id] ? 1 : 0)).map(a => { const on = !!state.achievements[a.id]; return <div key={a.id} className={`badge ${on ? (a.id === la?.id ? 'burgundy' : '') : 'locked'}`}><span className="ring"><Icon name={a.icon} className="icon-lg" /></span><b>{on ? a.name : a.category === 'milestone' ? a.name : 'Locked'}</b><small>{on ? 'Unlocked' : a.blurb}</small></div> })}</div>
-    {la && <div className="latest-badge"><span className="ring"><Icon name={la.icon} /></span><div><small>Latest badge</small><b>{la.name}</b><span className="tiny">unlocked {fmtDate(latest![1])}</span></div></div>}
+    {la && <div className="latest-badge" style={{ marginBottom: 6 }}><span className="ring"><Icon name={la.icon} /></span><div><small>Latest badge</small><b>{la.name}</b><span className="tiny">unlocked {fmtDate(latest![1])}</span></div></div>}
+    {BADGE_GROUPS.map(([cat, label]) => { const list = ACHIEVEMENTS.filter(a => a.category === cat); const got = list.filter(a => state.achievements[a.id]).length; return <React.Fragment key={cat}>
+      <div className="badge-cat"><span>{label}</span><span>{got}/{list.length}</span></div>
+      <div className="badge-grid">{[...list].sort((a, b) => (state.achievements[b.id] ? 1 : 0) - (state.achievements[a.id] ? 1 : 0)).map(a => { const on = !!state.achievements[a.id]; return <div key={a.id} className={`badge ${on ? (a.id === la?.id ? 'burgundy' : '') : 'locked'}`}><span className="ring"><Icon name={on ? a.icon : 'lock'} className="icon-lg" /></span><b>{a.name}</b><small>{on ? `Unlocked ${fmtDate(state.achievements[a.id])}` : a.blurb}</small></div> })}</div>
+    </React.Fragment> })}
   </div>
 }
 
 export function AppLeaderboard() {
-  return <div className="screen"><Head title="Leaderboard" /><div className="lb-app"><LeaderboardPanel dark /></div><div className="app-card" style={{ marginTop: 12 }}><div className="row"><img src={asset('/images/rewards/gift-box.jpg')} alt="" style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover' }} /><div><small className="tiny muted">This Month's Prize</small><div className="serif" style={{ fontSize: 20, lineHeight: 1.1 }}>Top 3 receive a 1,000-point bonus</div></div></div></div><p className="tiny muted">Ranked by eligible engagement. Purchase points count up to 1,000 per week. Names shown with consent.</p></div>
+  return <div className="screen"><Head title="Leaderboard" /><div className="lb-app"><LeaderboardPanel dark /></div><div className="app-card" style={{ marginTop: 12 }}><div className="row"><img src={asset('/images/rewards/gift-box.jpg')} alt="" style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover' }} /><div><small className="tiny muted">This Month's Prize</small><div className="serif" style={{ fontSize: 20, lineHeight: 1.1 }}>Top 3 receive a 300-point bonus</div></div></div></div><p className="tiny muted">Ranked by eligible engagement. Purchase points count up to 1,000 per week. Names shown with consent.</p></div>
 }
 
 export function AppActivity() {

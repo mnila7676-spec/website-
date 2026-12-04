@@ -40,7 +40,7 @@ export function Commerce() {
       <tr><td><b>New-member 1-for-1</b></td><td>Buy one eligible item, lowest-priced eligible mini complimentary. One per member.</td><td><span className="status ok">active</span></td></tr>
       <tr><td><b>Complete ritual 15% off</b></td><td>All four steps in one order.</td><td><span className="status ok">active</span></td></tr>
       <tr><td><b>Complimentary delivery</b></td><td>Orders over S$80, and all Platinum orders.</td><td><span className="status ok">active</span></td></tr>
-      <tr><td><b>Points per S$1</b></td><td>10 base · Silver 1x · Gold 1.25x · Platinum 1.5x</td><td><span className="status ok">active</span></td></tr>
+      <tr><td><b>Points per S$1</b></td><td>10 base · Glow 1x · Radiant 1.2x · Luminous 1.5x</td><td><span className="status ok">active</span></td></tr>
     </tbody></table></div>}
   </>
 }

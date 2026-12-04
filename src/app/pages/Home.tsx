@@ -8,6 +8,7 @@ import { useStore } from '@/store/store'
 import { PRODUCTS, BEST_SELLERS, STEPS, RITUALS, productById } from '@/data/products'
 import { greeting, n } from '@/lib/format'
 import { TodaySection, GlowCircle, YourRewards } from './Today'
+import { PlayStrip } from './Play'
 
 export function AppHome() {
   const { state, d, actions } = useStore(); const m = state.member
@@ -17,7 +18,7 @@ export function AppHome() {
   const serumOrder = state.orders.find(o => o.items.some(i => i.productId === 'serum' || productById(i.productId)?.includes?.includes('serum')))
   const daysLeft = serumOrder ? Math.max(0, 45 - Math.round((Date.now() - new Date(serumOrder.ts).getTime()) / 864e5)) : null
   return <div className="screen">
-    <div className="hello"><div><b>{m ? `${greeting()}, ${m.firstName} 👋` : 'Hello 👋'}</b><small>{m ? (d.checkedInToday ? `Day ${d.streak} streak · keep glowing` : 'Your glow starts here') : 'Your glow starts here'}</small></div><span className="app-logo">KESSORA</span><Link to="/app/notifications" className="icon-btn" aria-label="Notifications"><Icon name="bell" /></Link></div>
+    <div className="hello"><div><b>{m ? `${greeting()}, ${m.firstName}` : 'Welcome to Kessora'}</b><small>{m ? (d.checkedInToday ? `Day ${d.streak} streak · keep glowing` : 'Your glow starts here') : 'Your glow starts here'}</small></div><span className="app-logo">KESSORA</span><Link to="/app/notifications" className="icon-btn" aria-label="Notifications"><Icon name="bell" /></Link></div>
     <div className="app-search"><Link to="/app/shop" className="input" style={{ color: 'var(--taupe-2)', display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="search" className="icon-sm" /> Search Kessora</Link><Link to="/app/rewards" className="pill pill-outline"><Icon name="sun" className="icon-sm copper" /> {m ? `${n(d.balance)} pts` : 'Join'}</Link></div>
     {m && <ActivityCard />}
     {m ? <div className="glow-card" style={{ marginTop: 12 }}>
@@ -29,6 +30,7 @@ export function AppHome() {
       <div className="values-row">{[['leaf', 'Clean ingredients'], ['shield', 'Barrier tested'], ['face', 'For all skin types'], ['heart', 'Cruelty free']].map(([i, t]) => <div key={t}><Icon name={i} />{t}</div>)}</div>
     </>}
     <TodaySection />
+    {!m && <PlayStrip />}
     <GlowCircle />
     <YourRewards />
     {m && d.nextMilestone && <div className="app-card"><span className="tiny muted">Next milestone</span><div className="row" style={{ marginTop: 8 }}><img src={d.nextMilestone.image} alt="" style={{ width: 84, height: 84, borderRadius: 12, objectFit: 'cover' }} /><div style={{ flex: 1 }}><b className="small">{n(d.nextMilestone.points)} Points</b><div className="serif" style={{ fontSize: 22 }}>{d.nextMilestone.name}</div><p className="tiny muted">{n(d.nextMilestone.points - d.lifetime)} to go. You're on your way!</p><Link to="/app/journey" className="btn btn-sm btn-light" style={{ marginTop: 6 }}>See Journey <Icon name="chevron" className="icon-sm" /></Link></div></div><div style={{ marginTop: 10 }}><Progress value={d.lifetime} max={d.nextMilestone.points} /></div></div>}
