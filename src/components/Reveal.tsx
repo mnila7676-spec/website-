@@ -6,6 +6,7 @@ const SEL = [
   '.t-hero-copy', '.t-statement h2', '.t-statement .eyebrow', '.t-title', '.t-center',
   '.pcard', '.rcard', '.t-routine', '.t-feature img', '.t-feature .copy', '.t-banner .copy',
   '.t-club > *', '.t-reviews', '.t-testi-col', '.t-philo > div', '.t-pillars > div',
+  '.k-head', '.k-chip', '.k-promo', '.k-hold-copy > *', '.k-rit', '.k-set',
   '.section-head', '.story-hero > *', '.values > div', '.dark-band', '.card', '.panel', '.tier-card', '.milestone-strip .ms',
 ].join(',')
 

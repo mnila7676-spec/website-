@@ -1,81 +1,119 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { ProductCard } from '@/components/ui'
 import { useStore } from '@/store/store'
-import { PRODUCTS, productById, money, RITUALS } from '@/data/products'
+import { productById, money } from '@/data/products'
 import { TAGLINES } from '@/data/club'
 import { REVIEWS } from '@/data/community'
 import { asset } from '@/lib/asset'
 
-const L = (f: string) => asset(`/images/lifestyle/${f}.jpg`)
-const E = (f: string) => asset(`/images/editorial/${f}.jpg`)
-const TESTIMONIALS = [
-  { name: 'Chloe L.', role: 'Luminous member · Singapore', title: 'Sculpting Serum', text: 'The Dual-Action Sculpting Serum changed my jawline in a month. The app keeps me honest with the routine, and the points paid for my facial.' },
-  { name: 'Aisha R.', role: 'Radiant member · Kuala Lumpur', title: 'Barrier first', text: 'My skin stopped reacting to everything once I switched to the cleanser and the Firming Barrier Moisturizer. Calm within a week.' },
-  { name: 'Sofia T.', role: 'Glow Ambassador', title: 'Refer & Glow', text: 'I have brought eight friends in. Not because of the points, because the system works. The points are a lovely bonus.' },
-  { name: 'Mei Lin W.', role: 'Glow member · Singapore', title: 'Vitamin C Day Serum', text: 'A golden drop in the morning and my makeup sits better all day. No stinging, no pilling under sunscreen.' },
-  { name: 'Hannah K.', role: 'Radiant member · Hong Kong', title: 'Night Cycle Set', text: 'Sculpt & Renew at night, firmer by morning. I did not expect the gold flakes to feel this light.' },
-  { name: 'Priya N.', role: 'Luminous member · Bangkok', title: 'Fresh Shake Emulsion', text: 'Finally a daytime moisturiser that survives humidity. Shaking it is the best part of my morning.' },
-  { name: 'Grace T.', role: 'Glow member · Singapore', title: 'Routine Builder', text: 'Five steps, twice a day, and the app reminds me. My cycle has never been this consistent.' },
-  { name: 'Nadia S.', role: 'Radiant member · Tokyo', title: 'Niacinamide Essence', text: 'Pores look finer after a month. It made every serum after it work harder.' },
-  { name: 'Jasmine O.', role: 'Glow member · Singapore', title: 'Glow Race', text: 'I call the marble race with my coffee every morning. Free, fun, and I have earned a facial from it.' },
+const K = (f: string) => asset(`/images/k7/${f}.jpg`)
+
+const SLIDES = [
+  { img: 'hero', eyebrow: 'The Essential 3', title: 'Three steps. One considered routine.', body: 'PDRN Renewal Essence Spray, VC Glow Boost Dual-Action Serum and PDRN Bounce & Firm Cream.', cta: 'Shop the Essential 3', to: '/product/the-essential-3' },
+  { img: 'collection', eyebrow: 'The Complete 7', title: 'The full Kessora ritual.', body: 'Seven Korean-made formulas built around salmon PDRN. Save 15% on the complete set.', cta: 'Shop the Complete 7', to: '/product/the-complete-7' },
+  { img: 'model', eyebrow: 'PDRN Bounce & Firm Cream', title: 'Bounce back, every morning.', body: 'The cream that closes every routine: cushioned, firm to the touch, sealed in.', cta: 'Shop now', to: '/product/pdrn-bounce-firm-cream' },
 ]
+const STRIP: [string, string][] = [['essential-3', 'Essential 3'], ['complete-7', 'Complete 7'], ['cream', 'Bounce Cream'], ['serum', 'VC Serum'], ['essence', 'Essence Spray'], ['sculpt-serum', 'Micro-Sculpt'], ['renew-serum', 'Youth-Activate'], ['eye-cream', 'Eye Cream'], ['cleanser', 'Cleanser']]
+const RITUAL: [string, string, string, string][] = [
+  ['ritual-1', '01', 'Cleanse', 'cleanser'],
+  ['ritual-2', '02', 'Mist', 'essence'],
+  ['ritual-3', '03', 'Treat', 'serum'],
+  ['ritual-4', '04', 'Eyes', 'eye-cream'],
+  ['ritual-5', '05', 'Seal', 'cream'],
+]
+const TESTIMONIALS = [
+  { name: 'Chloe L.', role: 'Luminous member · Singapore', title: 'Micro-Sculpt Serum', text: 'The VA Firming Micro-Sculpt Serum changed my jawline in a month. The app keeps me honest with the routine, and the points paid for my facial.' },
+  { name: 'Aisha R.', role: 'Radiant member · Kuala Lumpur', title: 'Bounce & Firm Cream', text: 'My skin stopped reacting to everything once I switched to the cleanser and the PDRN Bounce & Firm Cream. Calm within a week.' },
+  { name: 'Sofia T.', role: 'Glow Ambassador', title: 'Refer & Glow', text: 'I have brought eight friends in. Not because of the points, because the routine works. The points are a lovely bonus.' },
+  { name: 'Mei Lin W.', role: 'Glow member · Singapore', title: 'VC Glow Boost Serum', text: 'A few drops in the morning and my makeup sits better all day. No stinging, no pilling under sunscreen.' },
+  { name: 'Hannah K.', role: 'Radiant member · Hong Kong', title: 'The Essential 3', text: 'Mist, serum, cream. Three steps I actually keep, and my skin looks more rested than it has in years.' },
+  { name: 'Priya N.', role: 'Luminous member · Bangkok', title: 'Essence Spray', text: 'Finally hydration that survives humidity. I keep the PDRN mist on my desk and use it over makeup.' },
+  { name: 'Grace T.', role: 'Glow member · Singapore', title: 'Routine Builder', text: 'Five steps, twice a day, and the app reminds me. My routine has never been this consistent.' },
+  { name: 'Nadia S.', role: 'Radiant member · Tokyo', title: 'Youth-Activate Serum', text: 'Watching the blue beads burst is the best part of my evening. Skin feels bouncier after a month.' },
+  { name: 'Jasmine O.', role: 'Glow member · Singapore', title: 'No Tox Eye Cream', text: 'The cooling tip wakes my eyes up before coffee does. It sits perfectly under concealer.' },
+]
+
+const Chevron = ({ dir }: { dir: 'left' | 'right' }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>
+
+function Hero() {
+  const [i, setI] = useState(0); const [paused, setPaused] = useState(false)
+  useEffect(() => { if (paused) return; const t = window.setInterval(() => setI(x => (x + 1) % SLIDES.length), 6500); return () => clearInterval(t) }, [paused])
+  const go = (d: number) => setI(x => (x + d + SLIDES.length) % SLIDES.length)
+  return <section className="k7-hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel">
+    {SLIDES.map((s, n) => <div key={s.img} className={`k-slide ${n === i ? 'on' : ''}`} aria-hidden={n !== i}>
+      <div className="k-slide-copy"><p className="eyebrow">{s.eyebrow}</p><h1>{s.title}</h1><p>{s.body}</p><Link to={s.to} className="btn btn-primary" tabIndex={n === i ? 0 : -1}>{s.cta}</Link></div>
+      <div className="k-slide-img"><img src={K(s.img)} alt="" /></div>
+    </div>)}
+    <button className="k-arrow prev" aria-label="Previous slide" onClick={() => go(-1)}><Chevron dir="left" /></button>
+    <button className="k-arrow next" aria-label="Next slide" onClick={() => go(1)}><Chevron dir="right" /></button>
+    <div className="k-dots">{SLIDES.map((s, n) => <button key={s.img} className={n === i ? 'on' : ''} aria-label={`Slide ${n + 1}`} onClick={() => setI(n)} />)}</div>
+  </section>
+}
 
 export function Home() {
   const { state, d } = useStore()
-  const best = ['sculpt-serum', 'serum', 'cream'].map(id => productById(id)!)
-  const fresh = ['renew-serum', 'emulsion', 'essence', 'cleanser'].map(id => productById(id)!)
-  const routines = PRODUCTS.filter(p => p.category === 'sets')
+  const best = ['cream', 'serum', 'sculpt-serum'].map(id => productById(id)!)
+  const rest = ['essence', 'renew-serum', 'eye-cream', 'cleanser'].map(id => productById(id)!)
+  const sets = ['essential-3', 'complete-7'].map(id => productById(id)!)
   const review = REVIEWS.serum[0]
   return <div className="t-home">
-    {/* Hero */}
-    <section className="t-hero light">
-      <img src={E('lineup-stone')} alt="The Kessora skin cycle on travertine" fetchPriority="high" />
-      <div className="t-hero-copy"><p className="eyebrow">The Kessora skin cycle</p><h1>Cleanse, prep, treat, sculpt, hydrate.</h1><p>Seven barrier-first formulas. One day cycle, one night cycle. Made in Singapore.</p><Link to="/shop" className="t-link">Shop the cycle</Link></div>
-    </section>
+    <Hero />
 
-    {/* Statement */}
-    <section className="t-statement"><p className="eyebrow">Our formulations are</p><h2><span>Barrier-first,</span><span>fragrance-free,</span><span>made in Singapore</span></h2></section>
+    {/* Quick strip */}
+    <section className="k-strip"><div className="t-wide"><div className="k-strip-row">
+      {STRIP.map(([id, label]) => { const p = productById(id)!; return <Link key={id} to={`/product/${p.slug}`} className="k-chip"><span><img src={p.image} alt="" loading="lazy" /></span><small>{label}</small></Link> })}
+    </div></div></section>
 
     {/* Best sellers */}
     <section className="t-section tight"><div className="t-wide">
-      <h2 className="t-title">Best<br />sellers</h2>
-      <div className="pgrid three" style={{ marginTop: 34 }}>{best.map(p => <ProductCard key={p.id} product={{ ...p, badge: 'Best-seller' }} />)}</div>
-      <div className="t-center"><Link to="/shop?sort=best" className="t-link">View more</Link></div>
+      <div className="k-head"><h2 className="t-title">Best sellers</h2><Link to="/shop?sort=best" className="t-link">View all</Link></div>
+      <div className="k-best">
+        <Link to="/shop" className="k-promo"><div className="k-promo-copy"><h3>Now trending:<br />Korean PDRN <em>skincare</em></h3></div><img src={K('trend')} alt="" loading="lazy" /><span className="k-promo-cta">View all</span></Link>
+        {best.map(p => <ProductCard key={p.id} product={p} />)}
+      </div>
     </div></section>
 
-    {/* Feature: night set */}
-    <section className="t-feature">
-      <img className="portrait" src={E('portrait-cream')} alt="Firming Barrier Moisturizer" />
-      <div className="copy"><p className="eyebrow">The Night Cycle Set</p><h2>Four steps. One night.</h2><p>Gentle Barrier Cleanser, Niacinamide Activating Essence, Sculpt & Renew Serum and Firming Barrier Moisturizer. Save 15% on the set.</p><Link to="/product/the-night-cycle-set" className="t-link">Discover now</Link></div>
+    {/* Holding the signature */}
+    <section className="k-hold">
+      <img src={K('hold')} alt="A hand holding the PDRN Bounce & Firm Cream" loading="lazy" />
+      <div className="k-hold-copy"><p className="k-count"><b>01</b><i />The signature</p><h2>Designed<br />for your<br />skin.</h2><p>Thoughtfully chosen actives that work in harmony with your skin. Korean salmon PDRN, sealed into a cream that bounces back.</p><Link to="/product/pdrn-bounce-firm-cream" className="t-link">Discover benefits</Link></div>
     </section>
 
-    {/* Routines */}
+    {/* Statement */}
+    <section className="t-statement"><p className="eyebrow">Our formulations are</p><h2><span>Korean-made,</span><span>PDRN-powered,</span><span>personal from day one</span></h2></section>
+
+    {/* Rest of the collection */}
+    <section className="t-section tight"><div className="t-wide">
+      <div className="k-head"><h2 className="t-title">Complete the seven</h2><Link to="/shop" className="t-link">Shop all</Link></div>
+      <div className="pgrid four" style={{ marginTop: 28 }}>{rest.map(p => <ProductCard key={p.id} product={p} />)}</div>
+    </div></section>
+
+    {/* Ritual, step by step */}
     <section className="t-section"><div className="t-wide">
-      <h2 className="t-title">Skin cycle routines</h2>
-      <div className="t-carousel" style={{ marginTop: 34 }}>
-        {routines.map(p => <Link key={p.id} to={`/product/${p.slug}`} className="t-routine"><img src={p.image} alt={p.name} /><b>{p.name}</b><small>{p.includes?.length} products — {money(p.price)}</small></Link>)}
-        {RITUALS.map(r => <Link key={r.key} to={`/shop?time=${r.key}`} className="t-routine"><img src={E(r.key === 'day' ? 'drop-hand' : 'cream-hands')} alt={r.title} /><b>{r.title}</b><small>{r.ids.length} steps — build it in the app</small></Link>)}
+      <div className="k-head"><h2 className="t-title">The ritual, step by step</h2><Link to="/ritual" className="t-link">Build your routine</Link></div>
+      <div className="k-ritual">
+        {RITUAL.map(([img, num, step, id]) => { const p = productById(id)!; return <Link key={id} to={`/product/${p.slug}`} className="k-rit"><span className="k-rit-img"><img src={K(img)} alt={`${step}: ${p.name}`} loading="lazy" /><span className="k-rit-num">{num}</span></span><small>{step}</small><b>{p.name}</b></Link> })}
       </div>
-      <div className="t-center"><Link to="/ritual" className="t-link">View all routines</Link></div>
+    </div></section>
+
+    {/* Skin in motion */}
+    <section className="k-hold motion">
+      <img src={K('motion')} alt="Applying the PDRN Bounce & Firm Cream" loading="lazy" />
+      <div className="k-hold-copy"><p className="k-count"><b>02</b><i />A ritual, not a routine</p><h2>Skin<br />in motion.</h2><p>See the texture. Feel the care. Kessora in its purest form, morning and night.</p><Link to="/ritual" className="t-link">Build your routine</Link></div>
+    </section>
+
+    {/* Sets */}
+    <section className="t-section"><div className="t-wide">
+      <div className="k-head"><h2 className="t-title">Two ways to begin</h2></div>
+      <div className="k-sets">
+        {sets.map(p => <Link key={p.id} to={`/product/${p.slug}`} className="k-set"><span className="k-set-img"><img src={p.id === 'essential-3' ? K('hero') : K('collection')} alt={p.name} loading="lazy" /></span><div className="k-set-copy"><small>{p.id === 'essential-3' ? 'A focused place to begin' : 'For a fuller skincare ritual'}</small><h3>{p.name}</h3><p>{p.includes?.length} products · {money(p.price)}{p.compareAt ? <s>{money(p.compareAt)}</s> : null}</p><span className="k-set-cta">Shop now</span></div></Link>)}
+      </div>
     </div></section>
 
     {/* Diagnostic */}
-    <section className="t-banner"><img src={asset('/images/kessora/before-after.jpg')} alt="" /><div className="copy"><p className="eyebrow">Kessora skin diagnostic</p><h2>Understand your skin<br />and its complex needs.</h2><Link to="/skin-solutions" className="btn btn-outline">Begin diagnostic test</Link></div></section>
-
-    {/* New arrivals */}
-    <section className="t-section"><div className="t-wide">
-      <h2 className="t-title">New arrivals</h2>
-      <div className="pgrid four" style={{ marginTop: 34 }}>{fresh.map(p => <ProductCard key={p.id} product={p} />)}</div>
-      <div className="t-center"><Link to="/shop" className="t-link">View more</Link></div>
-    </div></section>
-
-    {/* Feature: day cycle */}
-    <section className="t-feature rev">
-      <img src={E('serum-stone')} alt="Vitamin C Day Serum" />
-      <div className="copy"><p className="eyebrow">The Day Cycle</p><h2>A golden drop, every morning.</h2><p>Vitamin C Day Serum brightens and defends, the Fresh Shake Emulsion hydrates without weight. Five steps before sunscreen.</p><Link to="/shop?time=day" className="t-link">Shop the day cycle</Link></div>
-    </section>
+    <section className="t-banner"><img src={K('ritual-3')} alt="" loading="lazy" /><div className="copy"><p className="eyebrow">Kessora skin diagnostic</p><h2>Understand your skin<br />and its complex needs.</h2><Link to="/skin-solutions" className="btn btn-outline">Begin diagnostic test</Link></div></section>
 
     {/* Glow Club */}
     <section className="t-section"><div className="t-wide t-club">
@@ -87,7 +125,7 @@ export function Home() {
         </ul>
         <div className="row" style={{ marginTop: 22 }}>{state.member ? <Link to="/glow-club" className="btn btn-primary">My Glow Club · {d.tier.short}</Link> : <Link to="/join" className="btn btn-primary">Join Glow Club</Link>}<Link to="/app" className="t-link">Open the member app</Link></div>
       </div>
-      <img src={E('portrait-ritual')} alt="Kessora Glow Club" />
+      <img src={K('popup')} alt="Kessora Glow Club" loading="lazy" />
     </div></section>
 
     {/* Reviews + testimonials: one black section */}
@@ -97,18 +135,18 @@ export function Home() {
         <p className="sub">From over 1,200 verified reviews</p>
         <blockquote>“{review.text}”</blockquote>
         <p className="who">{review.name} — Verified purchase</p>
-        <p className="about">About Vitamin C Day Serum</p>
+        <p className="about">About VC Glow Boost Dual-Action Serum</p>
       </div>
       <div className="t-testi-cols" style={{ marginTop: 48 }}>
         {[0, 1, 2].map(col => { const items = TESTIMONIALS.filter((_, i) => i % 3 === col); return <div key={col} className={`t-testi-col ${col === 1 ? 'down' : 'up'}`}><div className="t-testi-track">{[...items, ...items].map((t, i) => <div key={i} className="t-testi-card"><div className="stars">{[1, 2, 3, 4, 5].map(k => <Icon key={k} name="star" />)}</div><b>{t.title}</b><p>“{t.text}”</p><small>{t.name} — {t.role}</small></div>)}</div></div> })}
       </div>
-      <div className="t-center"><Link to="/product/vitamin-c-day-serum" className="t-link" style={{ color: '#fff' }}>See all reviews</Link></div>
+      <div className="t-center"><Link to="/product/vc-glow-boost-dual-action-serum" className="t-link" style={{ color: '#fff' }}>See all reviews</Link></div>
     </div></section>
 
     {/* Philosophy */}
     <section className="t-section"><div className="t-wide t-philo">
-      <div><p className="eyebrow" style={{ marginBottom: 14 }}>Our philosophy</p><p>When we create a formula, we make sure you can understand every ingredient in it. Seven products, two finishes, one cycle: cleanse, prep, treat, sculpt and hydrate. Simple enough to keep, serious enough to work, gentle enough for sensitive skin.</p></div>
-      <div className="t-pillars">{[['Fewer ingredients, higher standards', 'Every ingredient earns its place and is listed on the product page.'], ['Barrier first', 'Ceramides, oat lipids and pH-balanced cleansing in every cycle.'], ['Clinic and home', 'What begins in clinic continues at home, tracked in the member app.'], ['Always improving', 'Formulas are revised with member feedback and verified reviews.']].map(([t, b]) => <div key={t}><b>{t}</b><small>{b}</small></div>)}</div>
+      <div><p className="eyebrow" style={{ marginBottom: 14 }}>Our philosophy</p><p>Every product should have a clear place. Every recommendation should have a reason. And you should understand what you are choosing before you buy. Seven formulas, two routines: the Essential 3 to begin, the Complete 7 for a fuller ritual.</p></div>
+      <div className="t-pillars">{[['Korean-made', 'Made with Korean manufacturing partners we chose and question closely.'], ['PDRN at the centre', 'Korean salmon PDRN runs through the cleanser, mist, serums and cream.'], ['Clear place, clear reason', 'Each step is explained on its product page, percentages included.'], ['Shaped by members', 'Founding members help decide what comes next through their feedback.']].map(([t, b]) => <div key={t}><b>{t}</b><small>{b}</small></div>)}</div>
     </div></section>
   </div>
 }

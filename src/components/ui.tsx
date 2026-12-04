@@ -53,12 +53,14 @@ export function ProductCard({ product, compact, className }: { product: Product;
   const tag = product.badge
   return (
     <article className={cx('pcard', compact && 'compact', className)}>
+      <Link to={L.product(product.slug)} className="pcard-head"><small>{product.tagline}</small><b>{product.name}</b></Link>
       <Link to={L.product(product.slug)} className="pcard-img"><img src={product.image} alt={product.name} loading="lazy" />{tag && <span className="pcard-badge">{tag}</span>}</Link>
       <button className={cx('pcard-wish', wished && 'on')} aria-label="Save" onClick={() => actions.toggleWish(product.id)}><Icon name={wished ? 'heart-fill' : 'heart'} className="icon-sm" /></button>
       <div className="pcard-body">
         <Link to={L.product(product.slug)} className="pcard-line"><b>{product.name}</b> — {product.tagline} — {money(product.price)}</Link>
         <div className="pcard-meta"><span className="pcard-pts">+{n(pts)} pts</span><button className="pcard-add" onClick={() => actions.addToCart(product.id)}>Add</button></div>
       </div>
+      <Link to={L.product(product.slug)} className="pcard-cta">Shop now<span>{money(product.price)}</span></Link>
     </article>
   )
 }

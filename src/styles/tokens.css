@@ -2,9 +2,9 @@
   /* Flat palette. No gradients anywhere. Typology colour system with one Kessora accent. */
   --white: #ffffff;
   --cream: #ffffff;          /* page background */
-  --cream-2: #f7f7f5;        /* alternate section background */
+  --cream-2: #f7f5f2;        /* alternate section background */
   --ivory: #ffffff;          /* card background */
-  --sand: #f4f4f2;           /* product tile grey */
+  --sand: #f6f3f0;           /* soft warm tile */
   --sand-2: #e9e9e6;
   --line: #e6e6e3;
   --line-2: #d4d4d4;
@@ -13,25 +13,25 @@
   --ink-3: #525252;
   --taupe: #6f6f6f;
   --taupe-2: #9f9f9f;
-  --copper: #b08274;         /* Kessora rose, used sparingly */
-  --copper-2: #8f6559;
-  --copper-3: #c9a195;
-  --copper-soft: #f3ebe8;
-  --copper-grad: #b08274;    /* legacy names kept, now flat */
+  --copper: #7a4a2c;         /* Kessora amber brown, taken from the bottles */
+  --copper-2: #5c361f;
+  --copper-3: #b98a66;
+  --copper-soft: #f1e6dc;
+  --copper-grad: #7a4a2c;    /* legacy names kept, now flat */
   --burgundy: #141414;
   --burgundy-2: #000000;
   --burgundy-grad: #141414;
   --gold: #b9a27a;
   --gold-soft: #f1ede4;
   --silver: #c7c7c4;
-  --bronze: #b08274;
+  --bronze: #a8683f;
   --success: #2f6b4f;
   --danger: #b03a2e;
 
-  /* Shangpree typography: Neue Haas Grotesk, Helvetica Neue on Apple devices, Inter Tight elsewhere. Mono for labels, prices and eyebrows. */
-  --font-display: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif;
-  --font-body: "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, "Inter Tight", Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", "Lettera", Menlo, "Courier New", monospace;
+  /* Dr. Barbara Sturm typography: Europa. Jost is the closest open equivalent. Light body, regular uppercase headings with wide tracking. */
+  --font-display: "Europa", "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Europa", "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Europa", "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
 
   --radius-xs: 0; --radius-sm: 0; --radius: 0; --radius-lg: 0; --radius-xl: 0;
   --shadow-sm: none; --shadow: none; --shadow-lg: 0 10px 40px rgba(0,0,0,.12);

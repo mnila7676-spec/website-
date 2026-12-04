@@ -33,19 +33,16 @@ export function MembershipPrompts() {
   const go = () => { setModal(false); setBar(false); nav(`${L.join}?email=${encodeURIComponent(email)}&mobile=${encodeURIComponent(mobile)}`) }
   const later = () => { setModal(false); if (!ss.get(SS.bar)) setBar(true) }
   return <>
-    {modal && <Modal onClose={later} className="promo-modal">
-      <div className="promo-grid">
-        <div className="promo-copy">
-          <p className="eyebrow">Kessora membership</p>
-          <h2>Join Glow Club.<br />Your cycle, rewarded.</h2>
-          <ul className="perks">{[['sparkle', '500 welcome Glow Points'], ['gift', '1-for-1 on your first eligible order'], ['calendar', 'Birthday gift and member-only launches'], ['users', 'Refer & Glow: friends get 15% off']].map(([i, t]) => <li key={t}><span className="act-icon"><Icon name={i} className="icon-sm" /></span>{t}</li>)}</ul>
-          <input className="input" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} type="email" />
-          <input className="input" placeholder="Mobile number" value={mobile} onChange={e => setMobile(e.target.value)} type="tel" />
-          <button className="btn btn-primary btn-block" onClick={go}>Unlock My 1-for-1</button>
-          <button className="link-btn" onClick={later}>Continue browsing</button>
-          <p className="tiny muted">Lowest-priced eligible item complimentary. One redemption per new member. Shown once per session. T&amp;Cs apply.</p>
+    {modal && <Modal onClose={later} className="ab-modal">
+      <div className="ab-grid">
+        <div className="ab-img"><img src={asset('/images/k7/popup.jpg')} alt="Kessora PDRN Bounce & Firm Cream and VC Glow Boost Serum" /></div>
+        <div className="ab-copy">
+          <h2>Welcome to<br />Glow Club</h2>
+          <p className="ab-lead">Join free for 500 welcome Glow Points and 1-for-1 on your first eligible order.</p>
+          <p className="ab-fine">By submitting your email address, you agree to receive marketing emails from Kessora in accordance with our <Link to="/help" onClick={later}>Terms</Link> &amp; <Link to="/help" onClick={later}>Privacy Policy</Link>. You can unsubscribe at any time.</p>
+          <form className="ab-field" onSubmit={e => { e.preventDefault(); go() }}><input placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} type="email" aria-label="Email address" /><button type="submit">Continue</button></form>
+          <button className="ab-no" onClick={later}>No thank you</button>
         </div>
-        <div className="promo-img"><img src={asset('/images/editorial/dropper-bowl.jpg')} alt="Kessora Vitamin C Day Serum" /></div>
       </div>
     </Modal>}
     {bar && !modal && <div className="promo-bar">

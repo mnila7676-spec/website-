@@ -59,7 +59,7 @@ function Footer() {
   const { toast } = useStore(); const [email, setEmail] = useState('')
   return <>
     <section className="newsletter"><div className="container newsletter-inner">
-      <div className="row" style={{ gap: 20 }}><img src={asset('/images/products/sculpt-serum.jpg')} alt="" style={{ width: 90, height: 90, borderRadius: 14, objectFit: 'cover' }} /><div><h3>Your cycle starts in your inbox</h3><p className="muted small">Get ritual tips, new launches and exclusive rewards.</p></div></div>
+      <div className="row" style={{ gap: 20 }}><img src={asset('/images/k7/sculpt-serum.jpg')} alt="" style={{ width: 90, height: 90, borderRadius: 14, objectFit: 'cover' }} /><div><h3>Your cycle starts in your inbox</h3><p className="muted small">Get ritual tips, new launches and exclusive rewards.</p></div></div>
       <form onSubmit={e => { e.preventDefault(); if (email) { toast('Welcome to the list', { icon: 'mail' }); setEmail('') } }}><input className="input" placeholder="Enter your email" value={email} onChange={e => setEmail(e.target.value)} type="email" /><button className="btn btn-primary">Subscribe</button></form>
     </div></section>
     <footer className="footer"><div className="container">
@@ -67,7 +67,7 @@ function Footer() {
         <div><img src={asset('/images/kessora/wordmark.png')} alt="Kessora" style={{ height: 20, filter: 'grayscale(1) brightness(.2)' }} /><p className="small" style={{ marginTop: 12, maxWidth: 240 }}>A complete skin cycle system: clinic, home care and long-term skin support. Singapore.</p><div className="social"><span>IG</span><span>FB</span><span>TT</span><span>YT</span></div></div>
         <div><h4>Shop</h4><Link to="/shop">All Products</Link><Link to="/shop?sort=best">Best Sellers</Link><Link to="/shop?cat=sets">Sets &amp; Gifts</Link><Link to="/shop?cat=minis">Minis</Link></div>
         <div><h4>Skin Solutions</h4><Link to="/skin-solutions">Find your routine</Link><Link to="/learn">Learn</Link><Link to="/skin-solutions#ingredients">Ingredients</Link></div>
-        <div><h4>The Cycle</h4><Link to="/ritual">Build Your Routine</Link><Link to="/product/the-complete-skin-cycle">The Complete Skin Cycle</Link><Link to="/learn">Ritual Guide</Link></div>
+        <div><h4>The Cycle</h4><Link to="/ritual">Build Your Routine</Link><Link to="/product/the-complete-7">The Complete 7</Link><Link to="/learn">Ritual Guide</Link></div>
         <div><h4>Glow Club</h4><Link to="/glow-club">How it works</Link><Link to="/glow-club#refer">Refer & Glow</Link><Link to="/rewards">Rewards</Link><Link to="/leaderboard">Leaderboard</Link><Link to="/app">Member app</Link></div>
         <div><h4>Help</h4><Link to="/help">FAQ</Link><Link to="/help#shipping">Shipping</Link><Link to="/help#privacy">Privacy (PDPA)</Link><Link to="/help#terms">Terms</Link><Link to="/admin">Admin portal</Link></div>
       </div>

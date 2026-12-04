@@ -6,7 +6,7 @@ import { TIERS, tierFor, nextTier, MILESTONES, MISSIONS, STREAK_BONUS, DAILY_ENG
 import type { ReferralStatus } from '@/data/club'
 import { LEADERS } from '@/data/community'
 
-const KEY = 'kessora-glow-club-v1'
+const KEY = 'kessora-glow-club-v2'
 export const uid = () => Math.random().toString(36).slice(2, 10)
 export const today = (d = new Date()) => d.toISOString().slice(0, 10)
 const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d }
@@ -41,20 +41,20 @@ export function demoState(base: State): State {
   const L: LedgerEntry[] = []
   const add = (n: number, type: LedgerEntry['type'], source: string, points: number, note: string, lb = true) => L.push({ id: uid(), ts: isoDaysAgo(n), type, source, points, note, leaderboardEligible: lb })
   add(560, 'earn', 'welcome', 500, 'Welcome to Glow Club')
-  add(555, 'earn', 'order', 1880, 'Order KS-1042 · The Complete Skin Cycle')
+  add(555, 'earn', 'order', 1880, 'Order KS-1042 · The Complete 7')
   add(555, 'earn', 'bonus', 1000, 'First purchase bonus')
   add(540, 'earn', 'profile', 500, 'Skin profile completed')
-  add(520, 'earn', 'order', 850, 'Order KS-1103 · Vitamin C Day Serum')
-  add(490, 'earn', 'review', 250, 'Verified review · Vitamin C Day Serum')
-  add(440, 'earn', 'order', 900, 'Order KS-1188 · Firming Barrier Moisturizer')
-  add(380, 'earn', 'order', 2625, 'Order KS-1240 · The Night Cycle Set')
+  add(520, 'earn', 'order', 850, 'Order KS-1103 · VC Glow Boost Dual-Action Serum')
+  add(490, 'earn', 'review', 250, 'Verified review · VC Glow Boost Dual-Action Serum')
+  add(440, 'earn', 'order', 900, 'Order KS-1188 · PDRN Bounce & Firm Cream')
+  add(380, 'earn', 'order', 2625, 'Order KS-1240 · The Essential 3')
   add(350, 'earn', 'weekly', 500, '7-Day Barrier Reset completed')
-  add(290, 'earn', 'order', 850, 'Order KS-1302 · Dual-Action Sculpting Serum')
-  add(260, 'earn', 'order', 725, 'Order KS-1355 · Fresh Shake Emulsion')
-  add(150, 'earn', 'order', 900, 'Order KS-1466 · Firming Barrier Moisturizer')
-  add(120, 'earn', 'order', 850, 'Order KS-1520 · Vitamin C Day Serum')
-  add(80, 'earn', 'order', 2625, 'Order KS-1588 · The Complete Skin Cycle')
-  add(40, 'earn', 'order', 725, 'Order KS-1634 · Vitamin C Day Serum')
+  add(290, 'earn', 'order', 850, 'Order KS-1302 · VA Firming Micro-Sculpt Serum')
+  add(260, 'earn', 'order', 725, 'Order KS-1355 · No Tox Firming Eye Cream')
+  add(150, 'earn', 'order', 900, 'Order KS-1466 · PDRN Bounce & Firm Cream')
+  add(120, 'earn', 'order', 850, 'Order KS-1520 · VC Glow Boost Dual-Action Serum')
+  add(80, 'earn', 'order', 2625, 'Order KS-1588 · The Complete 7')
+  add(40, 'earn', 'order', 725, 'Order KS-1634 · VC Glow Boost Dual-Action Serum')
   add(30, 'earn', 'monthly', 1000, 'Glow Together completed')
   const friends: [string, string, number][] = [['Sofia T.', 'sofia@example.com', 475], ['Chloe D.', 'chloe@example.com', 400], ['Mei Lin W.', 'mei@example.com', 330], ['Hannah K.', 'hannah@example.com', 260], ['Priya N.', 'priya@example.com', 200], ['Jasmine O.', 'jasmine@example.com', 140], ['Aisha R.', 'aisha@example.com', 90], ['Nadia S.', 'nadia@example.com', 35]]
   const referrals: Referral[] = friends.map(([name, email, n], i) => { add(n, 'earn', 'referral', 1500, `Refer & Glow · ${name} qualified`); if (i + 1 === 3) add(n, 'earn', 'referral-bonus', 2500, 'Glow Circle · 3 friends bonus'); if (i + 1 === 5) add(n, 'earn', 'referral-bonus', 5000, 'Glow Giver · 5 friends bonus'); return { id: uid(), name, email, ts: isoDaysAgo(n + 12), status: 'rewarded' as ReferralStatus, rewardedAt: isoDaysAgo(n) } })
@@ -75,7 +75,7 @@ export function demoState(base: State): State {
   const routineLog: State['routineLog'] = {}; for (let d = 12; d >= 1; d--) routineLog[today(daysAgo(d))] = { am: isoDaysAgo(d), pm: isoDaysAgo(d) }
   const orders: Order[] = [
     { id: 'KS-1634', ts: isoDaysAgo(40), items: [{ productId: 'serum', qty: 1, price: 88 }], subtotal: 88, discount: 0, shipping: 0, total: 88, status: 'delivered', pointsEarned: 725, address: '12 Duxton Hill #03-01', pointsAt: 1.25 },
-    { id: 'KS-1588', ts: isoDaysAgo(80), items: [{ productId: 'ritual-set', qty: 1, price: 468 }], subtotal: 468, discount: 0, shipping: 0, total: 468, status: 'delivered', pointsEarned: 2625, address: '12 Duxton Hill #03-01', pointsAt: 1.25 },
+    { id: 'KS-1588', ts: isoDaysAgo(80), items: [{ productId: 'complete-7', qty: 1, price: 598 }], subtotal: 598, discount: 0, shipping: 0, total: 598, status: 'delivered', pointsEarned: 2625, address: '12 Duxton Hill #03-01', pointsAt: 1.25 },
     { id: 'KS-1520', ts: isoDaysAgo(120), items: [{ productId: 'serum', qty: 1, price: 88 }], subtotal: 88, discount: 0, shipping: 0, total: 88, status: 'delivered', pointsEarned: 1100, address: '12 Duxton Hill #03-01', pointsAt: 1.25 },
     { id: 'KS-1466', ts: isoDaysAgo(150), items: [{ productId: 'cream', qty: 1, price: 108 }], subtotal: 108, discount: 0, shipping: 0, total: 108, status: 'delivered', pointsEarned: 1350, address: '12 Duxton Hill #03-01', pointsAt: 1.25 },
   ]
@@ -90,7 +90,7 @@ export function demoState(base: State): State {
   const ach: Record<string, string> = { 'first-glow': isoDaysAgo(500), 'glow-getter': isoDaysAgo(420), 'spa-retreat': isoDaysAgo(150), 'ritual-regular': isoDaysAgo(0), 'streak-7': isoDaysAgo(0), 'review-maven': isoDaysAgo(490), 'referral-circle': isoDaysAgo(470), 'barrier-reset': isoDaysAgo(350), 'first-order': isoDaysAgo(555), 'first-redeem': isoDaysAgo(410), 'radiant': isoDaysAgo(420), 'luminous': isoDaysAgo(150), 'weekend-ready': isoDaysAgo(120), 'referral-3': isoDaysAgo(330), 'referral-5': isoDaysAgo(200), 'glow-together': isoDaysAgo(30), 'skin-profile': isoDaysAgo(540), 'complete-ritual': isoDaysAgo(380), 'routine-builder': isoDaysAgo(550), 'store-visit': isoDaysAgo(300), 'learner': isoDaysAgo(300), 'anniversary': isoDaysAgo(188), 'first-spin': isoDaysAgo(3), 'race-first': isoDaysAgo(2) }
   return {
     ...base, member: m, ledger: L, orders, redemptions, checkins, routineLog, achievements: ach, demoSeeded: true,
-    routine: { am: ['cleanser', 'essence', 'serum', 'sculpt-serum', 'emulsion'], pm: ['cleanser', 'essence', 'renew-serum', 'sculpt-serum', 'cream'], savedAt: isoDaysAgo(550) },
+    routine: { am: ['cleanser', 'essence', 'serum', 'sculpt-serum', 'eye-cream'], pm: ['cleanser', 'essence', 'renew-serum', 'sculpt-serum', 'cream'], savedAt: isoDaysAgo(550) },
     reviews: [{ id: uid(), productId: 'serum', rating: 5, text: 'Two weeks in and my skin looks lit from within.', ts: isoDaysAgo(490), verified: true, orderId: 'KS-1103' }],
     referrals,
     spins: { [today(daysAgo(1))]: 'p20', [today(daysAgo(2))]: 'p10', [today(daysAgo(3))]: 'p50' },

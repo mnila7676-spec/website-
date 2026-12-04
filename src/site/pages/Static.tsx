@@ -8,7 +8,7 @@ export function OurStory() {
   return <div className="container">
     <section className="section story-hero">
       <div><p className="eyebrow">Our Story</p><h1>Your skin deserves a considered routine.</h1><p>Choosing skincare can feel like homework. Another ingredient to understand. Another product to add. Another promise to weigh against the bottles already on your shelf.</p><p>We started Kessora with a different ambition: to make premium skincare easier to choose, a pleasure to use and personal from the beginning.</p><div className="row" style={{ marginTop: 10 }}><Link to="/shop" className="btn btn-primary">Begin with the Essential 3</Link><Link to="/glow-club" className="btn btn-secondary">About Glow Club</Link></div></div>
-      <img src={asset('/images/editorial/dropper-bowl.jpg')} alt="Vitamin C Day Serum on travertine" />
+      <img src={asset('/images/k7/ritual-3.jpg')} alt="VC Glow Boost Dual-Action Serum on travertine" />
     </section>
     <section className="section tight"><div className="story-letter">
       <p className="lead">Our collection centres on Twin Essence, our signature dual-chamber serum. Around it, we are building two considered routines: the Essential 3, a focused place to begin, and the Complete 7, for those who enjoy a fuller skincare ritual.</p>
@@ -22,7 +22,7 @@ export function OurStory() {
     <section className="section tight"><SectionHead title="What we stand for" center /><div className="values">
       {[['leaf', 'Barrier first', 'Formulas that respect the skin’s own chemistry. No fragrance, no stripping, no noise.'], ['layers', 'Routine over products', 'Four steps that work together. We would rather you use less, consistently.'], ['users', 'Community, not casino', 'Recognition and rewards without pressure. Gamification with a conscience.']].map(([i, t, b]) => <div key={t}><Icon name={i} className="icon-lg copper" /><h3>{t}</h3><p className="small muted">{b}</p></div>)}
     </div></section>
-    <section className="section tight"><div className="dark-band" style={{ borderRadius: 24, padding: 48 }}><div className="two-col" style={{ alignItems: 'center' }}><div><p className="eyebrow">Sustainability</p><h2 style={{ fontSize: 34, margin: '8px 0 12px' }}>Refillable, recyclable, responsible</h2><p className="muted">Our matte black vessels are refillable in store. Copper closures are recyclable. Every order ships in FSC-certified packaging, carbon-offset within Singapore.</p></div><img src={asset('/images/products/cream-dark.jpg')} alt="" style={{ borderRadius: 16 }} /></div></div></section>
+    <section className="section tight"><div className="dark-band" style={{ borderRadius: 24, padding: 48 }}><div className="two-col" style={{ alignItems: 'center' }}><div><p className="eyebrow">Sustainability</p><h2 style={{ fontSize: 34, margin: '8px 0 12px' }}>Refillable, recyclable, responsible</h2><p className="muted">Our matte black vessels are refillable in store. Copper closures are recyclable. Every order ships in FSC-certified packaging, carbon-offset within Singapore.</p></div><img src={asset('/images/k7/cream.jpg')} alt="" style={{ borderRadius: 16 }} /></div></div></section>
   </div>
 }
 

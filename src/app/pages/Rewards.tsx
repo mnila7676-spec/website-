@@ -13,7 +13,7 @@ import { RaceCard } from './Race'
 
 export function AppRewards() {
   const { state, d } = useStore(); const lb = leaderboard(state, 'weekly')
-  if (!state.member) return <div className="screen"><div className="screen-head"><h1>Glow Club</h1></div><div className="banner copper"><div className="banner-copy"><h2>Join Glow Club</h2><p>Your skincare journey, rewarded.</p><Link to="/app/join" className="btn btn-light btn-sm">Join free</Link></div><img src={asset('/images/hero-group.jpg')} alt="" /></div><AppCatalogueList tab="everyday" /></div>
+  if (!state.member) return <div className="screen"><div className="screen-head"><h1>Glow Club</h1></div><div className="banner copper"><div className="banner-copy"><h2>Join Glow Club</h2><p>Your skincare journey, rewarded.</p><Link to="/app/join" className="btn btn-light btn-sm">Join free</Link></div><img src={asset('/images/k7/collection.jpg')} alt="" /></div><AppCatalogueList tab="everyday" /></div>
   return <div className="screen">
     <div className="screen-head"><h1>Glow Club</h1><Link to="/app/notifications" className="icon-btn"><Icon name="bell" /></Link></div>
     <ActivityCard />

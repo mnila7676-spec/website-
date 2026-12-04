@@ -154,3 +154,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .empty { text-align: center; padding: 40px 20px; color: var(--taupe); }
 .empty h3 { font-size: 24px; margin-bottom: 8px; color: var(--ink); }
+
+/* new product card parts, shown only on the website */
+.pcard-head, .pcard-cta { display: none; }
