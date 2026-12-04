@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { ProductCard } from '@/components/ui'
@@ -51,6 +51,34 @@ function Hero() {
     <button className="k-arrow next" aria-label="Next slide" onClick={() => go(1)}><Chevron dir="right" /></button>
     <div className="k-dots">{SLIDES.map((s, n) => <button key={s.img} className={n === i ? 'on' : ''} aria-label={`Slide ${n + 1}`} onClick={() => setI(n)} />)}</div>
   </section>
+}
+
+const BA: { img: string; split: 'v' | 'h'; concern: string; product: string; weeks: string }[] = [
+  { img: 'ba-1', split: 'v', concern: 'Tone and brightness', product: 'VC Glow Boost Dual-Action Serum', weeks: '4 weeks' },
+  { img: 'ba-2', split: 'v', concern: 'Dry, flaky patches', product: 'PDRN Renewal Essence Spray', weeks: '4 weeks' },
+  { img: 'ba-3', split: 'v', concern: 'Uneven tone', product: 'The Essential 3', weeks: '6 weeks' },
+  { img: 'ba-4', split: 'v', concern: 'Fine lines and firmness', product: 'VA Firming Micro-Sculpt Serum', weeks: '8 weeks' },
+  { img: 'ba-5', split: 'h', concern: 'Redness and texture', product: 'PDRN Bounce & Firm Cream', weeks: '4 weeks' },
+  { img: 'ba-6', split: 'v', concern: 'Oil and congestion', product: 'PDRN Gentle Cleanser', weeks: '6 weeks' },
+]
+
+/* Before & after: a carousel of member selfie pairs, with a prompt to add your own */
+function BeforeAfter() {
+  const { state } = useStore()
+  const row = useRef<HTMLDivElement>(null)
+  const go = (d: number) => { const el = row.current; if (!el) return; const card = el.querySelector<HTMLElement>('.ba-card'); el.scrollBy({ left: d * ((card?.offsetWidth ?? 320) + 10), behavior: 'smooth' }) }
+  return <section className="t-section ba"><div className="t-wide">
+    <h2 className="t-title">Before &amp; after</h2>
+    <div className="t-center ba-cta"><Link to={state.member ? '/account' : '/join'} className="btn btn-ghost ba-add">Add your own</Link></div>
+    <div className="ba-wrap">
+      <button className="k-arrow ba-arrow prev" aria-label="Previous results" onClick={() => go(-1)}><Chevron dir="left" /></button>
+      <div className="ba-row" ref={row}>
+        {BA.map(b => <figure key={b.img} className="ba-card"><div className={`ba-img ${b.split}`}><img src={K(b.img)} alt={`Before and after: ${b.concern}`} loading="lazy" /><span className="ba-tag before">Before</span><span className="ba-tag after">After · {b.weeks}</span></div><figcaption><b>{b.concern}</b><small>{b.product}</small></figcaption></figure>)}
+      </div>
+      <button className="k-arrow ba-arrow next" aria-label="Next results" onClick={() => go(1)}><Chevron dir="right" /></button>
+    </div>
+    <p className="ba-note">Sample images for this preview. Verified member photos replace them at launch. Individual results vary.</p>
+  </div></section>
 }
 
 export function Home() {
@@ -119,6 +147,8 @@ export function Home() {
       </div>
       <img src={K('popup')} alt="Kessora Glow Club" loading="lazy" />
     </div></section>
+
+    <BeforeAfter />
 
     {/* Reviews + testimonials: one black section */}
     <section className="t-testi-band"><div className="t-wide">
