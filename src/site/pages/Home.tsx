@@ -7,6 +7,7 @@ import { productById, money } from '@/data/products'
 import { TAGLINES } from '@/data/club'
 import { REVIEWS } from '@/data/community'
 import { asset } from '@/lib/asset'
+import { ZoomFilm } from '@/site/ZoomFilm'
 
 const K = (f: string) => asset(`/images/k7/${f}.jpg`)
 
@@ -75,11 +76,8 @@ export function Home() {
       </div>
     </div></section>
 
-    {/* Holding the signature */}
-    <section className="k-hold">
-      <img src={K('hold')} alt="A hand holding the PDRN Bounce & Firm Cream" loading="lazy" />
-      <div className="k-hold-copy"><p className="k-count"><b>01</b><i />The signature</p><h2>Designed<br />for your<br />skin.</h2><p>Thoughtfully chosen actives that work in harmony with your skin. Korean salmon PDRN, sealed into a cream that bounces back.</p><Link to="/product/pdrn-bounce-firm-cream" className="t-link">Discover benefits</Link></div>
-    </section>
+    {/* Holding the jar, zooming into the film */}
+    <ZoomFilm />
 
     {/* Statement */}
     <section className="t-statement"><p className="eyebrow">Our formulations are</p><h2><span>Korean-made,</span><span>PDRN-powered,</span><span>personal from day one</span></h2></section>
@@ -97,12 +95,6 @@ export function Home() {
         {RITUAL.map(([img, num, step, id]) => { const p = productById(id)!; return <Link key={id} to={`/product/${p.slug}`} className="k-rit"><span className="k-rit-img"><img src={K(img)} alt={`${step}: ${p.name}`} loading="lazy" /><span className="k-rit-num">{num}</span></span><small>{step}</small><b>{p.name}</b></Link> })}
       </div>
     </div></section>
-
-    {/* Skin in motion */}
-    <section className="k-hold motion">
-      <img src={K('motion')} alt="Applying the PDRN Bounce & Firm Cream" loading="lazy" />
-      <div className="k-hold-copy"><p className="k-count"><b>02</b><i />A ritual, not a routine</p><h2>Skin<br />in motion.</h2><p>See the texture. Feel the care. Kessora in its purest form, morning and night.</p><Link to="/ritual" className="t-link">Build your routine</Link></div>
-    </section>
 
     {/* Sets */}
     <section className="t-section"><div className="t-wide">
