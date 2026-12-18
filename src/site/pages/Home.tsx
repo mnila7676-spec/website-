@@ -14,15 +14,15 @@ const K = (f: string) => asset(`/images/k7/${f}.jpg`)
 
 const SLIDES = [
   { img: 'hero', eyebrow: 'The Essential 3', title: 'Three steps. One considered routine.', body: 'PDRN Renewal Essence Spray, VC Glow Boost Dual-Action Serum and PDRN Bounce & Firm Cream.', cta: 'Shop the Essential 3', to: '/product/the-essential-3' },
-  { img: 'collection', eyebrow: 'The Complete 7', title: 'The full Kessora ritual.', body: 'Seven Korean-made formulas built around salmon PDRN. Save 15% on the complete set.', cta: 'Shop the Complete 7', to: '/product/the-complete-7' },
+  { img: 'collection', eyebrow: 'The Complete Ritual', title: 'The full Kessora ritual.', body: 'Six Korean-made formulas built around salmon PDRN. Save 15% on the complete set.', cta: 'Shop the Complete Ritual', to: '/product/the-complete-ritual' },
   { img: 'model', eyebrow: 'PDRN Bounce & Firm Cream', title: 'Bounce back, every morning.', body: 'The cream that closes every routine: cushioned, firm to the touch, sealed in.', cta: 'Shop now', to: '/product/pdrn-bounce-firm-cream' },
 ]
-const STRIP: [string, string][] = [['essential-3', 'Essential 3'], ['complete-7', 'Complete 7'], ['cream', 'Bounce Cream'], ['serum', 'VC Serum'], ['essence', 'Essence Spray'], ['sculpt-serum', 'Micro-Sculpt'], ['renew-serum', 'Youth-Activate'], ['eye-cream', 'Eye Cream'], ['cleanser', 'Cleanser']]
+const STRIP: [string, string][] = [['essential-3', 'Essential 3'], ['complete-7', 'Complete Ritual'], ['cream', 'Bounce Cream'], ['serum', 'VC Serum'], ['essence', 'Essence Spray'], ['sculpt-serum', 'Micro-Sculpt'], ['renew-serum', 'Youth-Activate'], ['cleanser', 'Cleanser']]
 const RITUAL: [string, string, string, string][] = [
   ['ritual-1', '01', 'Cleanse', 'cleanser'],
   ['ritual-2', '02', 'Mist', 'essence'],
   ['ritual-3', '03', 'Treat', 'serum'],
-  ['ritual-4', '04', 'Eyes', 'eye-cream'],
+  ['ritual-4', '04', 'Sculpt', 'sculpt-serum'],
   ['ritual-5', '05', 'Seal', 'cream'],
 ]
 const TESTIMONIALS = [
@@ -34,7 +34,7 @@ const TESTIMONIALS = [
   { name: 'Priya N.', role: 'Luminous member · Bangkok', title: 'Essence Spray', text: 'Finally hydration that survives humidity. I keep the PDRN mist on my desk and use it over makeup.' },
   { name: 'Grace T.', role: 'Glow member · Singapore', title: 'Routine Builder', text: 'Five steps, twice a day, and the app reminds me. My routine has never been this consistent.' },
   { name: 'Nadia S.', role: 'Radiant member · Tokyo', title: 'Youth-Activate Serum', text: 'Watching the blue beads burst is the best part of my evening. Skin feels bouncier after a month.' },
-  { name: 'Jasmine O.', role: 'Glow member · Singapore', title: 'No Tox Eye Cream', text: 'The cooling tip wakes my eyes up before coffee does. It sits perfectly under concealer.' },
+  { name: 'Jasmine O.', role: 'Glow member · Singapore', title: 'Gentle Cleanser', text: 'It takes my sunscreen off without that tight feeling after. My skin is calm before I even start the routine.' },
 ]
 
 const Chevron = ({ dir }: { dir: 'left' | 'right' }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>
@@ -85,7 +85,7 @@ function BeforeAfter() {
 export function Home() {
   const { state, d } = useStore()
   const best = ['cream', 'serum', 'sculpt-serum'].map(id => productById(id)!)
-  const rest = ['essence', 'renew-serum', 'eye-cream', 'cleanser'].map(id => productById(id)!)
+  const rest = ['essence', 'renew-serum', 'cleanser'].map(id => productById(id)!)
   const sets = ['essential-3', 'complete-7'].map(id => productById(id)!)
   const review = REVIEWS.serum[0]
   return <div className="t-home">
@@ -110,8 +110,8 @@ export function Home() {
 
     {/* Rest of the collection */}
     <section className="t-section tight"><div className="t-wide">
-      <div className="k-head"><h2 className="t-title">Complete the seven</h2><Link to="/shop" className="t-link">Shop all</Link></div>
-      <div className="pgrid four" style={{ marginTop: 28 }}>{rest.map(p => <ProductCard key={p.id} product={p} />)}</div>
+      <div className="k-head"><h2 className="t-title">Complete the six</h2><Link to="/shop" className="t-link">Shop all</Link></div>
+      <div className="pgrid three" style={{ marginTop: 28 }}>{rest.map(p => <ProductCard key={p.id} product={p} />)}</div>
     </div></section>
 
     <SpinShowcase />
@@ -169,7 +169,7 @@ export function Home() {
 
     {/* Philosophy */}
     <section className="t-section"><div className="t-wide t-philo">
-      <div><p className="eyebrow" style={{ marginBottom: 14 }}>Our philosophy</p><p>Every product should have a clear place. Every recommendation should have a reason. And you should understand what you are choosing before you buy. Seven formulas, two routines: the Essential 3 to begin, the Complete 7 for a fuller ritual.</p></div>
+      <div><p className="eyebrow" style={{ marginBottom: 14 }}>Our philosophy</p><p>Every product should have a clear place. Every recommendation should have a reason. And you should understand what you are choosing before you buy. Six formulas, two routines: the Essential 3 to begin, the Complete Ritual for a fuller one.</p></div>
       <div className="t-pillars">{[['Korean-made', 'Made with Korean manufacturing partners we chose and question closely.'], ['PDRN at the centre', 'Korean salmon PDRN runs through the cleanser, mist, serums and cream.'], ['Clear place, clear reason', 'Each step is explained on its product page, percentages included.'], ['Shaped by members', 'Founding members help decide what comes next through their feedback.']].map(([t, b]) => <div key={t}><b>{t}</b><small>{b}</small></div>)}</div>
     </div></section>
   </div>

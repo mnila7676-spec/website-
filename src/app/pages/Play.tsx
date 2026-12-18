@@ -5,6 +5,7 @@ import { useStore } from '@/store/store'
 import { GAMES, GAME_LIST, dailyBoard, dayKey, msToReset, type GameId, type BoardRow } from '@/data/games'
 import { n } from '@/lib/format'
 import { asset } from '@/lib/asset'
+import { Podium } from '@/components/Podium'
 
 export const fmtReset = (ms: number) => { const h = Math.floor(ms / 3600000); const m = Math.floor((ms % 3600000) / 60000); return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m` }
 export function useReset() { const [ms, setMs] = useState(msToReset()); useEffect(() => { const t = window.setInterval(() => setMs(msToReset()), 30000); return () => clearInterval(t) }, []); return fmtReset(ms) }
@@ -19,8 +20,8 @@ export function useBoard(game: GameId) {
   return { rows, best, rank: rows.find(r => r.you)?.rank ?? null, plays: state.games?.plays[date]?.[game] ?? 0, rewarded: state.games?.rewarded[date] ?? [] }
 }
 
-export function BoardList({ rows, limit = 10 }: { rows: BoardRow[]; limit?: number }) {
-  const top = rows.slice(0, limit); const me = rows.find(r => r.you)
+export function BoardList({ rows, limit = 10, from = 0 }: { rows: BoardRow[]; limit?: number; from?: number }) {
+  const top = rows.slice(from, limit); const me = rows.find(r => r.you)
   const Row = ({ r }: { r: BoardRow }) => <li className={`brow ${r.you ? 'you' : ''} ${r.rank <= 3 ? 'top' : ''}`}><span className="brank">{r.rank <= 3 ? <Icon name={r.rank === 1 ? 'crown' : 'medal'} className="icon-sm" /> : r.rank}</span><span className="bavatar">{r.initials}</span><span className="bname">{r.you ? `${r.name} (you)` : r.name}</span><b className="tnum">{n(r.score)}</b></li>
   return <ol className="board">{top.map(r => <Row key={r.name + r.rank} r={r} />)}{me && me.rank > limit && <><li className="bgap" aria-hidden="true">···</li><Row r={me} /></>}</ol>
 }
@@ -43,42 +44,41 @@ function PlayTile({ id }: { id: GameId }) {
   const g = GAMES[id]; const b = useBoard(id)
   return <Link to={g.to} className="ptile"><span className="ptile-img"><img src={g.cover} alt="" />{b.rank && <i>#{b.rank}</i>}</span><b>{g.name}</b><small>{b.best ? `Best today ${n(b.best)}` : `Play for +${g.playPts + g.targetPts} pts`}</small></Link>
 }
-/** Compact daily games block for the home screen. */
+/** Compact daily game block for the home screen. */
 export function PlayStrip() {
-  const { d } = useStore(); const reset = useReset()
+  const { d } = useStore(); const reset = useReset(); const g = GAMES.crush; const b = useBoard('crush')
   return <div className="pstrip">
-    <div className="sub-head"><h2>Daily games</h2><Link to="/app/play">Daily board →</Link></div>
-    <div className="pstrip-grid">{GAME_LIST.map(g => <PlayTile key={g.id} id={g.id} />)}</div>
-    <div className="pstrip-more"><Link to="/app/spin"><Icon name="compass" className="icon-sm" /><span>Glow Spin<small>{d.spunToday ? 'Back tomorrow' : 'One free spin'}</small></span></Link><Link to="/app/race"><Icon name="flame" className="icon-sm" /><span>Glow Race<small>Call the winner</small></span></Link></div>
-    <p className="tiny muted" style={{ marginTop: 8 }}>Boards reset in {reset}. Free to play.</p>
+    <div className="sub-head"><h2>Daily game</h2><Link to="/app/play">Daily board →</Link></div>
+    <Link to={g.to} className="pwide"><span className="pwide-img"><img src={g.cover} alt="" />{b.rank && <i>#{b.rank} today</i>}</span><div><b>{g.name}</b><small>{b.best ? `Best today ${n(b.best)}` : `Play for +${g.playPts + g.targetPts} pts`}</small><span className="pwide-cta">{b.plays ? 'Play again' : 'Play now'}</span></div></Link>
+    <div className="pstrip-more one"><Link to="/app/spin"><Icon name="compass" className="icon-sm" /><span>Glow Spin<small>{d.spunToday ? 'Back tomorrow' : 'One free spin today'}</small></span><Icon name="chevron" className="icon-sm" /></Link></div>
+    <p className="tiny muted" style={{ marginTop: 8 }}>The board resets in {reset}. Free to play.</p>
   </div>
 }
 
 export function AppPlay() {
-  const { state, d } = useStore(); const reset = useReset(); const [tab, setTab] = useState<GameId>('dive')
-  const board = useBoard(tab)
-  const date = dayKey(); const earnedToday = (state.games?.rewarded[date] ?? []).reduce((t, k) => { const [g, kind] = k.split(':') as [GameId, string]; return t + (kind === 'play' ? GAMES[g].playPts : GAMES[g].targetPts) }, 0)
-  const maxToday = GAME_LIST.reduce((t, g) => t + g.playPts + g.targetPts, 0)
+  const { state, d } = useStore(); const reset = useReset(); const g = GAMES.crush
+  const board = useBoard('crush')
+  const date = dayKey(); const earnedToday = (state.games?.rewarded[date] ?? []).filter(k => k.startsWith('crush:')).reduce((t, k) => t + (k.endsWith(':play') ? g.playPts : g.targetPts), 0)
   return <div className="screen play">
-    <div className="screen-head"><div><p className="eyebrow">Kessora Play</p><h1>Daily games</h1></div><span className="pill pill-outline"><Icon name="clock" className="icon-sm" /> Resets in {reset}</span></div>
+    <div className="screen-head"><div><p className="eyebrow">Kessora Play</p><h1>Daily game</h1></div><span className="pill pill-outline"><Icon name="clock" className="icon-sm" /> Resets in {reset}</span></div>
     <p className="small muted" style={{ marginBottom: 14 }}>Free to play, as many times as you like. Your best score of the day goes on the board.</p>
-    <div className="gstats"><div><b className="tnum">{earnedToday}<small>/{maxToday}</small></b><span>Play points today</span></div><div><b className="tnum">{GAME_LIST.filter(g => (state.games?.plays[date]?.[g.id] ?? 0) > 0).length}<small>/{GAME_LIST.length}</small></b><span>Games played</span></div><div><b className="tnum">{state.member ? n(d.balance) : '0'}</b><span>Glow Points</span></div></div>
-    <div className="gcards">{GAME_LIST.map(g => <GameCard key={g.id} id={g.id} />)}</div>
+    <div className="gstats"><div><b className="tnum">{earnedToday}<small>/{g.playPts + g.targetPts}</small></b><span>Play points today</span></div><div><b className="tnum">{board.best ? n(board.best) : '0'}</b><span>Best today</span></div><div><b className="tnum">{board.rank ? `#${board.rank}` : '–'}</b><span>Your rank</span></div></div>
+    <div className="gcards"><GameCard id="crush" /></div>
 
-    <div className="sub-head"><h2>Daily board</h2><Link to="/app/leaderboard">Club ranking →</Link></div>
-    <div className="seg">{GAME_LIST.map(g => <button key={g.id} className={tab === g.id ? 'on' : ''} onClick={() => setTab(g.id)}>{g.name}</button>)}</div>
+    <div className="sub-head"><h2>Today's leaderboard</h2><Link to="/app/leaderboard">Club ranking →</Link></div>
     <div className="app-card board-card">
-      {board.rank ? <div className="board-you"><span>Your rank today</span><b>#{board.rank}</b><span className="tnum">{n(board.best)} pts</span></div> : <div className="board-you empty"><span>Play {GAMES[tab].name} to join today's board</span><Link to={GAMES[tab].to} className="btn btn-primary btn-sm">Play</Link></div>}
-      <BoardList rows={board.rows} />
+      <Podium rows={board.rows.slice(0, 3).map(r => ({ name: r.name, initials: r.initials, value: r.score, you: r.you }))} />
+      {board.rank ? <div className="board-you"><span>Your rank today</span><b>#{board.rank}</b><span className="tnum">{n(board.best)} pts</span></div> : <div className="board-you empty"><span>Play {g.name} to join today's board</span><Link to={g.to} className="btn btn-primary btn-sm">Play</Link></div>}
+      <BoardList rows={board.rows} from={3} limit={12} />
       <p className="tiny muted" style={{ marginTop: 10 }}>The board resets at midnight. In this preview the other members' scores are simulated.</p>
     </div>
 
-    <div className="sub-head"><h2>More to play</h2></div>
+    <div className="sub-head"><h2>Also today</h2></div>
     <div className="gmore">
-      <Link to="/app/race" className="gmini"><img src={asset('/images/k7/collection.jpg')} alt="" /><div><b>Glow Race</b><small>Call the winner of the live race</small></div><Icon name="chevron" className="icon-sm" /></Link>
       <Link to="/app/spin" className="gmini"><img src={asset('/images/k7/popup.jpg')} alt="" /><div><b>Glow Spin</b><small>{d.spunToday ? 'Spun today. Back tomorrow.' : 'One free spin every day'}</small></div><Icon name="chevron" className="icon-sm" /></Link>
+      <Link to="/app/wallet" className="gmini"><img src={asset('/images/rewards/voucher.jpg')} alt="" /><div><b>Wallet</b><small>{state.member ? `${n(d.available)} pts for power-ups and shop credit` : 'Points for power-ups and shop credit'}</small></div><Icon name="chevron" className="icon-sm" /></Link>
     </div>
-    <div className="app-card grules"><b>How play points work</b><ul><li>Each daily game pays {GAMES.dive.playPts} points for your first finished run of the day.</li><li>Beat the daily target for {GAMES.dive.targetPts} more. Replays never pay again.</li><li>Play points count toward the daily engagement limit, like missions.</li><li>No purchase, no paid retries, no prizes of chance.</li></ul><Link to="/app/rewards/rules" className="rule-link">How points work</Link></div>
+    <div className="app-card grules"><b>How play points work</b><ul><li>{g.name} pays {g.playPts} points for your first finished board of the day.</li><li>Beat the daily target for {g.targetPts} more. Replays never pay again.</li><li>Power-ups cost Glow Points from your wallet, up to three a board.</li><li>No purchase, no paid retries with money, no prizes of chance.</li></ul><Link to="/app/rewards/rules" className="rule-link">How points work</Link></div>
   </div>
 }
 
@@ -93,7 +93,7 @@ export function GameResult({ game, score, lines, outcome, onAgain, children }: {
     <ul className="glines">{lines.map(([l, v]) => <li key={l}><span>{l}</span><b className="tnum">{v}</b></li>)}</ul>
     <div className="gbar big"><span style={{ width: `${Math.min(100, (score / g.target) * 100)}%` }} /></div>
     <p className="tiny muted" style={{ textAlign: 'center', margin: '6px 0 14px' }}>{hit ? `You beat today's target of ${n(g.target)}.` : `${n(g.target - score)} more to reach today's target of ${n(g.target)}.`}</p>
-    {outcome && <BoardList rows={outcome.board} limit={3} />}
+    {outcome && <Podium rows={outcome.board.slice(0, 3).map(r => ({ name: r.name, initials: r.initials, value: r.score, you: r.you }))} />}
     <div className="gactions"><button className="btn btn-primary" onClick={onAgain}>Play again</button><button className="btn btn-secondary" onClick={() => nav('/app/play')}>Daily board</button></div>
     {!state.member && <Link to="/app/join" className="t-join">Join Glow Club to save your scores</Link>}
   </div></div>

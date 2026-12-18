@@ -7,6 +7,9 @@ import { REWARDS, rewardById } from '@/data/rewards'
 import { MISSIONS, WEEKLY_CHALLENGES, TIERS, REFERRAL_MILESTONES, RULEBOOK, POINT_VALUE_SGD } from '@/data/club'
 import { ACTIVITY, LEADERS } from '@/data/community'
 import { n, fmtDate, ago } from '@/lib/format'
+import { POWERUPS } from '@/data/games'
+import { tiersView } from '@/store/store'
+import { affStats, creatorLink } from '@/site/pages/Creators'
 
 const Head = ({ title, blurb, right }: { title: string; blurb: string; right?: React.ReactNode }) => <div className="admin-head"><div><h1>{title}</h1><p>{blurb}</p></div>{right}</div>
 const KPI = ({ label, value, delta, down }: { label: string; value: string; delta?: string; down?: boolean }) => <div className="kpi"><small>{label}</small><b>{value}</b>{delta && <span className={`delta ${down ? 'down' : ''}`}>{delta}</span>}</div>
@@ -158,10 +161,69 @@ export function GlowClubAdmin() {
         <table className="table" style={{ marginTop: 14 }}><thead><tr><th>Milestone</th><th>Friends</th><th>Reward</th></tr></thead><tbody>{REFERRAL_MILESTONES.map(m => <tr key={m.count}><td><b>{m.label}</b></td><td>{m.count}</td><td>{m.reward}</td></tr>)}</tbody></table></div>
       <div className="admin-panel"><h3>Glow Levels</h3><div className="admin-form">{th('radiant', 'Radiant threshold', 'lifetime pts')}{th('luminous', 'Luminous threshold', 'lifetime pts')}{th('ambassador', 'Ambassador qualification', 'successful referrals')}</div>
         <table className="table" style={{ marginTop: 14 }}><thead><tr><th>Level</th><th>Multiplier</th><th>Qualification</th></tr></thead><tbody>{TIERS.map(t => <tr key={t.key}><td><b>{t.name}</b></td><td>{t.multiplier}x</td><td>{t.how}</td></tr>)}</tbody></table></div>
-      <div className="admin-panel"><h3>Glow Race</h3><p className="small muted" style={{ marginBottom: 10 }}>Free-to-play live prediction game. No stakes, no purchased entries: a wrong call costs nothing, so it stays outside gambling rules.</p>
-        <div className="switch"><div>Glow Race live<small>Rounds every 90 seconds, 24 hours a day</small></div><button className={`toggle ${a.race?.enabled ? 'on' : ''}`} onClick={() => actions.adminSet({ race: { ...a.race, enabled: !a.race?.enabled } }, `race ${a.race?.enabled ? 'off' : 'on'}`)} /></div>
-        <div className="admin-form" style={{ marginTop: 12 }}>{([['win', 'Winner payout', 'pts'], ['podium', 'Exact podium payout', 'pts'], ['dailyCap', 'Daily winnings cap', 'pts'], ['freeEntries', 'Free calls per day', '+1 per Glow Level']] as const).map(([k, label, suffix]) => <div key={k}><label className="label">{label}</label><div className="row"><input className="input" type="number" min={0} value={a.race?.[k] ?? ''} onChange={e => actions.adminSet({ race: { ...a.race, [k]: +e.target.value } }, `race ${k} → ${e.target.value}`)} style={{ maxWidth: 140 }} /><span className="small muted">{suffix}</span></div></div>)}</div></div>
+      <div className="admin-panel"><h3>Wallet</h3><p className="small muted" style={{ marginBottom: 10 }}>Members spend Glow Points as credit at checkout and on power-ups in Beauty Crush. 200 points take S$1 off.</p>
+        <div className="admin-form">{num('creditCapPercent', 'Most of an order payable with points', 0, 100, 5, '% of items')}</div>
+        <table className="table" style={{ marginTop: 14 }}><thead><tr><th>Power-up</th><th>Cost</th><th>Effect</th></tr></thead><tbody>{Object.values(POWERUPS).map(p => <tr key={p.id}><td><b>{p.name}</b></td><td>{p.cost} pts</td><td>{p.blurb}</td></tr>)}</tbody></table>
+        <p className="tiny muted" style={{ marginTop: 10 }}>Up to three power-ups a board. Tiers, names and the monthly privilege are under Membership.</p></div>
       <div className="admin-panel"><h3>Rulebook · the 15 locked decisions</h3><ol className="numbered">{RULEBOOK.map(([k, v], i) => <li key={k} style={{ fontSize: 13 }}><span>{i + 1}</span><span><b>{k}</b> · {v}</span></li>)}</ol></div>
+    </div>
+  </>
+}
+
+/* Membership: tier names and benefits (placeholders until confirmed) and the monthly Ritual & Privilege offer. */
+export function MembershipAdmin() {
+  const { state, actions } = useStore(); const a = state.admin; const tiers = tiersView(state); const p = a.privilege
+  const [draft, setDraft] = useState(p)
+  const setTier = (key: string, patch: Partial<{ name: string; benefits: string[] }>) => { const cur = tiers.find(t => t.key === key)!; actions.adminSet({ tierContent: { ...a.tierContent, [key]: { name: cur.name, benefits: cur.benefits, ...patch } } }, `tier content ${key}`) }
+  const month = new Date().toISOString().slice(0, 7); const unlocked = (state.privileges ?? []).filter(x => x.month === month).length
+  const dirty = JSON.stringify(draft) !== JSON.stringify(p)
+  return <>
+    <Head title="Membership" blurb="Tier names, tier benefits and the monthly Ritual & Privilege offer. Changes show on the website and in the app straight away." right={<span className={`status ${a.tiersPending ? 'warn' : 'ok'}`}>{a.tiersPending ? 'Tier content: placeholder' : 'Tier content: final'}</span>} />
+    <div className="admin-panel" style={{ marginBottom: 18 }}>
+      <div className="between" style={{ flexWrap: 'wrap', gap: 12 }}><div><h3>Ritual &amp; Privilege</h3><p className="small muted">Once a calendar month, a member who buys any item unlocks this offer with that order.</p></div><div className="switch" style={{ minWidth: 220 }}><div>Offer live<small>{unlocked} unlocked this month on this device</small></div><button className={`toggle ${p.enabled ? 'on' : ''}`} aria-label="Offer live" onClick={() => { actions.adminSet({ privilege: { ...p, enabled: !p.enabled } }, `privilege ${p.enabled ? 'off' : 'on'}`); setDraft({ ...draft, enabled: !p.enabled }) }} /></div></div>
+      <div className="admin-form" style={{ gridTemplateColumns: '1fr', marginTop: 12 }}>
+        <div><label className="label" htmlFor="rp-title">Offer headline</label><input id="rp-title" className="input" value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></div>
+        <div><label className="label" htmlFor="rp-body">What the member gets</label><textarea id="rp-body" className="input" rows={3} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })} /></div>
+        <div><label className="label" htmlFor="rp-terms">Terms shown under the offer</label><textarea id="rp-terms" className="input" rows={2} value={draft.terms} onChange={e => setDraft({ ...draft, terms: e.target.value })} /></div>
+      </div>
+      <div className="row" style={{ marginTop: 12, gap: 10 }}><button className="btn btn-primary btn-sm" disabled={!dirty || !draft.title.trim()} onClick={() => actions.adminSet({ privilege: { ...draft, enabled: p.enabled } }, `privilege → ${draft.title}`)}>Save offer</button>{dirty && <button className="btn btn-light btn-sm" onClick={() => setDraft(p)}>Discard changes</button>}<Link to="/membership" className="small copper">View on website</Link></div>
+    </div>
+    <div className="admin-panel">
+      <div className="between" style={{ flexWrap: 'wrap', gap: 12 }}><div><h3>Tier names and benefits</h3><p className="small muted">One benefit per line. Thresholds and multipliers are set under Glow Club.</p></div><div className="switch" style={{ minWidth: 260 }}><div>Mark as placeholder<small>Shows a "Placeholder" label to members</small></div><button className={`toggle ${a.tiersPending ? 'on' : ''}`} aria-label="Mark tier content as placeholder" onClick={() => actions.adminSet({ tiersPending: !a.tiersPending }, `tiers ${a.tiersPending ? 'final' : 'placeholder'}`)} /></div></div>
+      <div className="admin-tiers">{tiers.map(t => <div key={t.key}>
+        <label className="label" htmlFor={`tn-${t.key}`}>Tier {tiers.indexOf(t) + 1} name</label><input id={`tn-${t.key}`} className="input" value={t.name} onChange={e => setTier(t.key, { name: e.target.value })} />
+        <label className="label" htmlFor={`tb-${t.key}`} style={{ marginTop: 10 }}>Benefits</label><textarea id={`tb-${t.key}`} className="input" rows={7} value={t.benefits.join('\n')} onChange={e => setTier(t.key, { benefits: e.target.value.split('\n') })} onBlur={e => setTier(t.key, { benefits: e.target.value.split('\n').map(x => x.trim()).filter(Boolean) })} />
+        <p className="tiny muted" style={{ marginTop: 6 }}>{t.multiplier}x points · {t.how}</p>
+      </div>)}</div>
+    </div>
+  </>
+}
+
+/* Creator Collective: approve applications and see how each creator performs. */
+export function CreatorsAdmin() {
+  const { state, actions } = useStore(); const list = state.affiliates; const [open, setOpen] = useState<string | null>(null)
+  const pending = list.filter(x => x.status === 'pending'); const live = list.filter(x => x.status === 'approved'); const rest = list.filter(x => x.status === 'rejected')
+  const tot = live.reduce((t, x) => { const s = affStats(x); return { clicks: t.clicks + x.clicks, orders: t.orders + s.orders, revenue: t.revenue + s.revenue, due: t.due + s.due + s.pending } }, { clicks: 0, orders: 0, revenue: 0, due: 0 })
+  return <>
+    <Head title="Creator Collective" blurb="Approve creator applications, then track clicks, sales, commission and payouts for each one." right={<span className={`status ${pending.length ? 'warn' : 'ok'}`}>{pending.length} awaiting review</span>} />
+    <div className="kpi-grid"><KPI label="Active creators" value={String(live.length)} /><KPI label="Clicks" value={n(tot.clicks)} /><KPI label="Sales from creators" value={money(Math.round(tot.revenue))} /><KPI label="Commission not yet paid" value={money(Math.round(tot.due * 100) / 100)} /></div>
+    <div className="admin-panel" style={{ marginBottom: 18 }}>
+      <div className="between"><h3>Applications</h3><div className="row"><label className="label" style={{ margin: 0 }} htmlFor="aff-rate">Commission for new creators</label><input id="aff-rate" className="input" type="number" min={0} max={50} value={state.admin.affiliateRate ?? 10} onChange={e => actions.adminSet({ affiliateRate: +e.target.value }, `affiliate rate → ${e.target.value}%`)} style={{ maxWidth: 90 }} /><span className="small muted">%</span></div></div>
+      {pending.length ? <table className="table" style={{ marginTop: 10 }}><thead><tr><th>Creator</th><th>Channel</th><th>Audience</th><th>Note</th><th>Applied</th><th></th></tr></thead><tbody>{pending.map(x => <tr key={x.id}><td><b>{x.name}</b><br /><span className="tiny muted">{x.email}</span></td><td>{x.platform}<br /><span className="tiny muted">{x.handle}</span></td><td>{x.audience || '–'}</td><td style={{ maxWidth: 260 }}>{x.why || '–'}</td><td>{ago(x.appliedAt)}</td><td><div className="row" style={{ gap: 6 }}><button className="btn btn-primary btn-sm" onClick={() => actions.affiliateDecide(x.id, true)}>Approve</button><button className="btn btn-light btn-sm" onClick={() => actions.affiliateDecide(x.id, false)}>Decline</button></div></td></tr>)}</tbody></table> : <p className="small muted" style={{ marginTop: 10 }}>No applications waiting.</p>}
+    </div>
+    <div className="admin-panel">
+      <h3>Performance</h3>
+      <table className="table" style={{ marginTop: 10 }}><thead><tr><th>Creator</th><th>Code</th><th>Clicks</th><th>Sales</th><th>Conversion</th><th>Sales value</th><th>Commission</th><th>Owed</th><th></th></tr></thead><tbody>{live.map(x => { const s = affStats(x); return <React.Fragment key={x.id}>
+        <tr><td><b>{x.name}</b><br /><span className="tiny muted">{x.platform} · {x.handle}</span></td><td className="tnum">{x.code}</td><td className="tnum">{n(x.clicks)}</td><td className="tnum">{s.orders}</td><td className="tnum">{s.conv.toFixed(1)}%</td><td className="tnum">{money(s.revenue)}</td><td className="tnum">{money(s.earned)}</td><td className="tnum"><b>{money(s.due)}</b>{s.pending > 0 && <><br /><span className="tiny muted">{money(s.pending)} pending</span></>}</td><td><div className="row" style={{ gap: 6 }}><button className="btn btn-light btn-sm" onClick={() => setOpen(open === x.id ? null : x.id)}>{open === x.id ? 'Hide' : 'Details'}</button></div></td></tr>
+        {open === x.id && <tr><td colSpan={9} style={{ background: '#faf8f6' }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }}><span className="small muted">Link: {creatorLink(x.code)}</span><button className="btn btn-light btn-sm" disabled={!s.pending} onClick={() => actions.affiliateConfirmSales(x.id)}>Confirm pending sales</button><button className="btn btn-primary btn-sm" disabled={!s.due} onClick={() => actions.affiliatePayout(x.id)}>Record payout of {money(s.due)}</button><button className="btn btn-light btn-sm" onClick={() => actions.affiliateDecide(x.id, false)}>Remove from programme</button></div>
+          <table className="table"><thead><tr><th>Date</th><th>Order</th><th>Sale</th><th>Commission</th><th>Status</th></tr></thead><tbody>{x.sales.slice().sort((p, q) => q.ts.localeCompare(p.ts)).slice(0, 8).map(sl => <tr key={sl.id}><td>{fmtDate(sl.ts)}</td><td className="tnum">{sl.orderId}</td><td className="tnum">{money(sl.amount)}</td><td className="tnum">{money(sl.commission)}</td><td>{sl.status}</td></tr>)}</tbody></table>
+          <p className="tiny muted" style={{ marginTop: 8 }}>Payouts: {x.payouts.length ? x.payouts.map(p => `${fmtDate(p.ts)} · ${money(p.amount)} · ${p.method}`).join('  |  ') : 'none yet'}</p>
+        </td></tr>}
+      </React.Fragment> })}</tbody></table>
+      {!live.length && <p className="small muted">No approved creators yet.</p>}
+      {rest.length > 0 && <p className="tiny muted" style={{ marginTop: 12 }}>Declined or removed: {rest.map(x => x.name).join(', ')}</p>}
+      <p className="tiny muted" style={{ marginTop: 12 }}>In this preview, clicks, sales and payouts are recorded on this device. Live tracking and real payouts need the store back end and a payment provider.</p>
     </div>
   </>
 }

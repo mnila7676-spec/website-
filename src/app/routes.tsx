@@ -1,20 +1,19 @@
 import React from 'react'
-import { Route } from 'react-router-dom'
+import { Route, Navigate } from 'react-router-dom'
 import { AppHome } from './pages/Home'
 import { AppShop, AppProduct } from './pages/Shop'
 import { AppRoutine } from './pages/Routine'
 import { AppRewards, AppCatalogue } from './pages/Rewards'
 import { AppRewardDetail } from './pages/RewardDetailApp'
 import { AppSpin } from './pages/Spin'
-import { AppRace } from './pages/Race'
 import { AppPlay } from './pages/Play'
 import { AppRules } from './pages/Rules'
 import { AppScan } from './pages/Scan'
-import { AppDive } from './pages/Dive'
 import { AppCrush } from './pages/Crush'
 import { AppSaved, AppAddresses, AppNotifications } from './pages/More'
 import { AppDaily } from './pages/Daily'
-import { AppJourney, AppAchievements, AppLeaderboard, AppActivity } from './pages/Progress'
+import { AppJourney, AppAchievements, AppActivity } from './pages/Progress'
+import { AppWallet, AppMembership, AppLeaderboard } from './pages/Club'
 import { AppProfile, AppHistory, AppReferrals, AppOrders, AppSettings, AppSkinProfile, AppJoin, AppSignIn } from './pages/Profile'
 import { AppBag, AppCheckout, AppOrder, AppLesson, AppLearn } from './pages/Misc'
 
@@ -29,10 +28,10 @@ export const appRoutes = <>
   <Route path="rewards/:id" element={<AppRewardDetail />} />
   <Route path="daily" element={<AppDaily />} />
   <Route path="spin" element={<AppSpin />} />
-  <Route path="race" element={<AppRace />} />
+  <Route path="race" element={<Navigate to="/app/play" replace />} />
   <Route path="scan" element={<AppScan />} />
   <Route path="play" element={<AppPlay />} />
-  <Route path="play/dive" element={<AppDive />} />
+  <Route path="play/dive" element={<Navigate to="/app/play" replace />} />
   <Route path="play/crush" element={<AppCrush />} />
   <Route path="notifications" element={<AppNotifications />} />
   <Route path="profile/saved" element={<AppSaved />} />
@@ -40,6 +39,8 @@ export const appRoutes = <>
   <Route path="journey" element={<AppJourney />} />
   <Route path="achievements" element={<AppAchievements />} />
   <Route path="leaderboard" element={<AppLeaderboard />} />
+  <Route path="wallet" element={<AppWallet />} />
+  <Route path="membership" element={<AppMembership />} />
   <Route path="activity" element={<AppActivity />} />
   <Route path="profile" element={<AppProfile />} />
   <Route path="profile/history" element={<AppHistory />} />

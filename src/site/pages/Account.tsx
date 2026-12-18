@@ -10,8 +10,9 @@ import { ACHIEVEMENTS } from '@/data/club'
 import { n, fmtDate, ago } from '@/lib/format'
 import { asset } from '@/lib/asset'
 import { ReferAndGlow } from '@/components/Referrals'
+import { WalletPanel, MembershipPanel } from '@/components/Club'
 
-const NAV = [['', 'Overview', 'user'], ['orders', 'Orders', 'bag'], ['wallet', 'Rewards wallet', 'gift'], ['points', 'Point history', 'sun'], ['wishlist', 'Saved items', 'heart'], ['referrals', 'Refer & Glow', 'users'], ['addresses', 'Addresses', 'home'], ['preferences', 'Privacy & preferences', 'settings']]
+const NAV = [['', 'Overview', 'user'], ['orders', 'Orders', 'bag'], ['wallet', 'Wallet', 'wallet'], ['vouchers', 'My rewards', 'gift'], ['membership', 'Membership', 'crown'], ['wishlist', 'Saved items', 'heart'], ['referrals', 'Refer & Glow', 'users'], ['addresses', 'Addresses', 'home'], ['preferences', 'Privacy & preferences', 'settings']]
 
 export function Account() {
   const { state } = useStore()
@@ -21,7 +22,7 @@ export function Account() {
     <div className="acct">
       <nav className="acct-nav">{NAV.map(([p, l, i]) => <NavLink key={p} to={`/account/${p}`} end={p === ''} className={({ isActive }) => isActive ? 'active' : ''}><Icon name={i} className="icon-sm" /> {l}</NavLink>)}<Link to="/app"><Icon name="phone" className="icon-sm" /> Open member app</Link></nav>
       <div><Routes>
-        <Route index element={<Overview />} /><Route path="orders" element={<Orders />} /><Route path="wallet" element={<Wallet />} /><Route path="points" element={<Points />} /><Route path="wishlist" element={<Wishlist />} /><Route path="referrals" element={<Referrals />} /><Route path="addresses" element={<Addresses />} /><Route path="preferences" element={<Preferences />} />
+        <Route index element={<Overview />} /><Route path="orders" element={<Orders />} /><Route path="wallet" element={<WalletPanel />} /><Route path="vouchers" element={<Wallet />} /><Route path="membership" element={<MembershipPanel />} /><Route path="points" element={<Navigate to="/account/wallet" replace />} /><Route path="wishlist" element={<Wishlist />} /><Route path="referrals" element={<Referrals />} /><Route path="addresses" element={<Addresses />} /><Route path="preferences" element={<Preferences />} />
       </Routes></div>
     </div>
     <div style={{ height: 60 }} />
@@ -54,7 +55,7 @@ function Wallet() {
   const { state } = useStore()
   const active = state.redemptions.filter(r => r.status === 'approved' || r.status === 'pending'); const past = state.redemptions.filter(r => r.status === 'used' || r.status === 'fulfilled' || r.status === 'rejected')
   const Row = ({ r }: { r: typeof state.redemptions[0] }) => { const rw = rewardById(r.rewardId)!; return <div className="order-row row" style={{ gap: 14 }}><img src={rw.image} alt="" style={{ width: 56, height: 56, borderRadius: 10, objectFit: 'cover' }} /><div style={{ flex: 1 }}><b>{rw.name}</b><p className="tiny muted">{fmtDate(r.ts)} · {n(r.points)} pts · Code <span className="tnum">{r.code}</span>{r.note && ` · ${r.note}`}</p></div><span className={`pill tiny ${r.status === 'pending' ? 'pill-gold' : r.status === 'rejected' ? 'pill-muted' : r.status === 'approved' ? 'pill-success' : 'pill-muted'}`}>{r.status === 'approved' ? 'ready to use' : r.status}</span></div> }
-  return <div><h3 style={{ fontSize: 24, marginBottom: 12 }}>Ready to use</h3>{active.length ? active.map(r => <Row key={r.id} r={r} />) : <p className="small muted" style={{ marginBottom: 20 }}>No active rewards. <Link to="/rewards" className="copper">Browse the marketplace</Link>.</p>}<h3 style={{ fontSize: 24, margin: '20px 0 12px' }}>History</h3>{past.map(r => <Row key={r.id} r={r} />)}<div className="panel" style={{ marginTop: 16 }}><b className="small">Saved rewards</b><div className="row" style={{ flexWrap: 'wrap', marginTop: 8 }}>{state.savedRewards.map(id => <Link key={id} to={`/rewards/${id}`} className="pill pill-outline">{rewardById(id)?.name}</Link>)}{!state.savedRewards.length && <span className="small muted">Track rewards to see them here.</span>}</div></div></div>
+  return <div><h3 style={{ fontSize: 24, marginBottom: 12 }}>Ready to use</h3>{active.length ? active.map(r => <Row key={r.id} r={r} />) : <p className="small muted" style={{ marginBottom: 20 }}>No active rewards. <Link to="/rewards/all" className="copper">Browse the catalogue</Link>.</p>}<h3 style={{ fontSize: 24, margin: '20px 0 12px' }}>History</h3>{past.map(r => <Row key={r.id} r={r} />)}<div className="panel" style={{ marginTop: 16 }}><b className="small">Saved rewards</b><div className="row" style={{ flexWrap: 'wrap', marginTop: 8 }}>{state.savedRewards.map(id => <Link key={id} to={`/rewards/${id}`} className="pill pill-outline">{rewardById(id)?.name}</Link>)}{!state.savedRewards.length && <span className="small muted">Track rewards to see them here.</span>}</div></div></div>
 }
 function Points() {
   const { state, d } = useStore(); const [f, setF] = useState('all')

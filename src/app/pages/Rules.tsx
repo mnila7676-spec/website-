@@ -22,7 +22,8 @@ export function AppRules() {
     ['Morning or evening routine', `${mp('am')} pts each`, 'Once each per day.'],
     ['Learn & Earn lesson', `${mp('learn')} pts`, 'One a day.'],
     ['Weekly Skin Scan', '10 pts', 'Once a week.'],
-    ['Daily games', `${GAMES.dive.playPts} + ${GAMES.dive.targetPts} pts`, 'Per game, per day: first finished run, then the target.'],
+    ['Daily game', `${GAMES.crush.playPts} + ${GAMES.crush.targetPts} pts`, 'Beauty Crush, per day: first finished board, then the target.'],
+    ['Daily Glow Spin', '2 to 15 pts', 'One free spin a day.'],
     ['Weekly and monthly challenges', `${Math.min(...WEEKLY_CHALLENGES.map(c => c.bonus))} to ${Math.max(...WEEKLY_CHALLENGES.map(c => c.bonus))} pts`, 'When every task is done.'],
   ]
   return <div className="screen rules">
@@ -34,7 +35,7 @@ export function AppRules() {
     <div className="app-card"><ul className="rule-list">
       <li><b>Daily and monthly caps.</b> Check-ins, routines, lessons, spins, races and games together pay at most {DAILY_ENGAGEMENT_CAP} points a day and {n(MONTHLY_ENGAGEMENT_CAP)} a month. You have earned {d.engagementToday} today and {n(d.engagementMonth)} this month.</li>
       <li><b>Tiers follow purchases.</b> Only purchase and referral points count toward Radiant and Luminous. You have {n(d.tierPoints)} tier points.</li>
-      <li><b>Games pay once a day.</b> Replay as often as you like. Your best score counts, the points do not repeat.</li>
+      <li><b>The game pays once a day.</b> Replay as often as you like. Your best score counts, the points do not repeat.</li>
       <li><b>Referrals must be real.</b> The reward arrives after a friend's first order of S$80 or more is past its return window. Up to {state.admin.referralLimit ?? 5} rewarded referrals a month. Self-referrals are blocked.</li>
       <li><b>Every reward has a limit.</b> Each reward page shows how often it can be redeemed. Experiences are confirmed by our team before points are deducted.</li>
       <li><b>Refunds reverse points.</b> Points from a refunded order are removed, with a record in your history.</li>

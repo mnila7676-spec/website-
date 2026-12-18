@@ -18,9 +18,9 @@ interface Tween { o: any; k: string; a: number; b: number; t: number; d: number;
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; color: string }
 interface FloatText { x: number; y: number; text: string; life: number; size: number }
 interface Beam { kind: 'row' | 'col'; i: number; life: number }
-export interface CrushHud { score: number; moves: number; chain: number; busy: boolean }
+export interface CrushHud { score: number; moves: number; chain: number; busy: boolean; armed: boolean; over: boolean }
 export interface CrushResult { score: number; movesUsed: number; maxChain: number; cleared: number }
-export interface CrushOptions { seed: string; moves: number; sprites: Record<string, HTMLImageElement>; sfx: Sfx; onHud: (h: CrushHud) => void; onEnd: (r: CrushResult) => void }
+export interface CrushOptions { seed: string; moves: number; sprites: Record<string, HTMLImageElement>; sfx: Sfx; onHud: (h: CrushHud) => void; onEnd: (r: CrushResult) => void; onBurstUsed?: () => void }
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 const easeIn = (t: number) => t * t
@@ -36,7 +36,7 @@ export class CrushGame {
   private busy = false; private over = false
   private selected: Tile | null = null
   private down: { tile: Tile; x: number; y: number; id: number } | null = null
-  private hintTiles: Tile[] = []; private idle = 0
+  private hintTiles: Tile[] = []; private idle = 0; private armed = false
   score = 0; moves: number; private maxChain = 0; private cleared = 0; private shakeT = 0
 
   constructor(private canvas: HTMLCanvasElement, private o: CrushOptions) {
@@ -96,6 +96,7 @@ export class CrushGame {
     if (this.busy || this.over) return
     const p = this.cellAt(e); const t = this.at(p.c, p.r); if (!t) return
     this.idle = 0; this.hintTiles = []
+    if (this.armed) { this.armed = false; this.selected = null; this.burstAt(t); return }
     if (this.selected && this.selected !== t && Math.abs(this.selected.c - t.c) + Math.abs(this.selected.r - t.r) === 1) { const a = this.selected; this.selected = null; this.trySwap(a, t); return }
     this.down = { tile: t, x: p.x, y: p.y, id: e.pointerId }; this.selected = t
     try { this.canvas.setPointerCapture(e.pointerId) } catch {}
@@ -204,10 +205,24 @@ export class CrushGame {
     await Promise.all((this.grid.flat().filter(Boolean) as Tile[]).map(t => { t.scale = 0.2; return this.tw(t, 'scale', 1, 0.3, easeOut) }))
   }
 
+  /* ---------- power-ups ---------- */
+  /** Add moves to this board. */
+  addMoves(n: number) { if (this.over) return false; this.moves += n; this.texts.push({ x: CRUSH_W / 2, y: CRUSH_H / 2, text: `+${n} MOVES`, life: 1.2, size: 24 }); this.hud(); return true }
+  /** Arm the Glow burst: the next piece tapped clears the 3 by 3 around it, without using a move. */
+  armBurst() { if (this.busy || this.over) return false; this.armed = true; this.selected = null; this.hud(); return true }
+  private async burstAt(t: Tile) {
+    this.busy = true; this.hud(); this.o.onBurstUsed?.()
+    const set = new Set<Tile>(); for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const x = this.at(t.c + dc, t.r + dr); if (x) set.add(x) }
+    this.o.sfx.blast(); this.shakeT = 0.3
+    await this.clear(set, 1, null); await this.cascade(1, [])
+    if (!this.findMove() && this.moves > 0) await this.shuffle()
+    this.busy = false; this.hud()
+  }
+
   hint() { if (this.busy || this.over) return; const m = this.findMove(); if (m) { this.hintTiles = m; this.idle = 0 } }
 
   private finish() { if (this.over) return; this.over = true; this.o.sfx.win(); this.hud(); window.setTimeout(() => this.o.onEnd({ score: this.score, movesUsed: this.o.moves - this.moves, maxChain: this.maxChain, cleared: this.cleared }), 650) }
-  private hud() { this.o.onHud({ score: this.score, moves: this.moves, chain: this.maxChain, busy: this.busy }) }
+  private hud() { this.o.onHud({ score: this.score, moves: this.moves, chain: this.maxChain, busy: this.busy, armed: this.armed, over: this.over }) }
 
   resize = () => { const rect = this.canvas.getBoundingClientRect(); if (!rect.width) return; this.dpr = Math.min(3, window.devicePixelRatio || 1); this.scale = rect.width / CRUSH_W; this.canvas.width = Math.round(rect.width * this.dpr); this.canvas.height = Math.round(rect.width * (CRUSH_H / CRUSH_W) * this.dpr) }
   destroy() { cancelAnimationFrame(this.raf); const c = this.canvas; c.removeEventListener('pointerdown', this.onDown); c.removeEventListener('pointermove', this.onMove); c.removeEventListener('pointerup', this.onUp); c.removeEventListener('pointercancel', this.onCancel) }

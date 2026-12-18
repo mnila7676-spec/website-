@@ -111,8 +111,9 @@ export const WEEKLY_CHALLENGES: WeeklyChallenge[] = [
 ]
 export const CHALLENGES = WEEKLY_CHALLENGES
 
-export interface Achievement { id: string; name: string; blurb: string; icon: string; category: 'milestone' | 'routine' | 'community' | 'learning' | 'referral' | 'play' }
-export const ACHIEVEMENTS: Achievement[] = [
+export interface Achievement { id: string; name: string; blurb: string; icon: string; hidden?: boolean; category: 'milestone' | 'routine' | 'community' | 'learning' | 'referral' | 'play' }
+/* Badges marked hidden belong to games that are switched off. They stay defined so earned ones are not lost. */
+export const ALL_ACHIEVEMENTS: Achievement[] = [
   { id: 'first-glow', name: 'First Glow', blurb: 'Reach 2,500 lifetime points', icon: 'sparkle', category: 'milestone' },
   { id: 'glow-getter', name: 'Glow Getter', blurb: 'Reach 5,000 lifetime points', icon: 'sun', category: 'milestone' },
   { id: 'spa-retreat', name: 'Ritual Maker', blurb: 'Reach 10,000 lifetime points', icon: 'layers', category: 'milestone' },
@@ -139,7 +140,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'scholar', name: 'Skin Scholar', blurb: 'Complete every lesson', icon: 'book', category: 'learning' },
   { id: 'first-order', name: 'First Ritual', blurb: 'Place your first order', icon: 'bag', category: 'milestone' },
   { id: 'complete-ritual', name: 'Essential Three', blurb: 'Own the Essential 3: mist, serum and cream', icon: 'layers', category: 'routine' },
-  { id: 'complete-7', name: 'Complete Seven', blurb: 'Own all seven Kessora products', icon: 'crown', category: 'routine' },
+  { id: 'complete-7', name: 'Complete Ritual', blurb: 'Own all six Kessora products', icon: 'crown', category: 'routine' },
   { id: 'first-redeem', name: 'Well Deserved', blurb: 'Redeem your first reward', icon: 'gift', category: 'milestone' },
   { id: 'coffee-club', name: 'Coffee Club', blurb: 'Redeem 5 coffees', icon: 'coffee', category: 'milestone' },
   { id: 'top-10', name: 'Top Ten', blurb: 'Finish a week in the top 10', icon: 'crown', category: 'community' },
@@ -152,21 +153,23 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'early-bird', name: 'Early Bird', blurb: 'Complete an AM routine before 8am', icon: 'sun', category: 'routine' },
   { id: 'night-owl', name: 'Night Owl', blurb: 'Complete a PM routine 7 nights in a row', icon: 'moon', category: 'routine' },
   { id: 'anniversary', name: 'One Year', blurb: 'Celebrate a year with Glow Club', icon: 'sparkle', category: 'milestone' },
-  { id: 'race-first', name: 'Race Caller', blurb: 'Call your first Glow Race winner', icon: 'flame', category: 'play' },
-  { id: 'race-podium', name: 'Podium Prophet', blurb: 'Call an exact 1-2-3 finish', icon: 'crown', category: 'play' },
-  { id: 'race-10', name: 'Trackside Regular', blurb: 'Watch 10 Glow Races', icon: 'eye', category: 'play' },
+  { id: 'race-first', hidden: true, name: 'Race Caller', blurb: 'Call your first Glow Race winner', icon: 'flame', category: 'play' },
+  { id: 'race-podium', hidden: true, name: 'Podium Prophet', blurb: 'Call an exact 1-2-3 finish', icon: 'crown', category: 'play' },
+  { id: 'race-10', hidden: true, name: 'Trackside Regular', blurb: 'Watch 10 Glow Races', icon: 'eye', category: 'play' },
   { id: 'first-spin', name: 'Glow Spinner', blurb: 'Take your first Glow Spin', icon: 'compass', category: 'play' },
   { id: 'spin-7', name: 'Lucky Week', blurb: 'Spin 7 days in a row', icon: 'crown', category: 'play' },
-  { id: 'dive-first', name: 'First Dive', blurb: 'Finish your first Glow Dive', icon: 'droplet', category: 'play' },
-  { id: 'dive-deep', name: 'Deep Water', blurb: 'Reach 300 m in Glow Dive', icon: 'compass', category: 'play' },
-  { id: 'dive-full', name: 'Full Line', blurb: 'Surface with all ten catches', icon: 'medal', category: 'play' },
+  { id: 'dive-first', hidden: true, name: 'First Dive', blurb: 'Finish your first Glow Dive', icon: 'droplet', category: 'play' },
+  { id: 'dive-deep', hidden: true, name: 'Deep Water', blurb: 'Reach 300 m in Glow Dive', icon: 'compass', category: 'play' },
+  { id: 'dive-full', hidden: true, name: 'Full Line', blurb: 'Surface with all ten catches', icon: 'medal', category: 'play' },
   { id: 'crush-first', name: 'First Match', blurb: 'Finish your first Beauty Crush board', icon: 'sparkle', category: 'play' },
   { id: 'crush-combo', name: 'Chain Reaction', blurb: 'Land a four-step cascade in Beauty Crush', icon: 'flame', category: 'play' },
   { id: 'target-hit', name: 'On Target', blurb: 'Beat a daily game target', icon: 'check-circle', category: 'play' },
-  { id: 'daily-double', name: 'Daily Double', blurb: 'Play both daily games in one day', icon: 'layers', category: 'play' },
+  { id: 'daily-double', hidden: true, name: 'Daily Double', blurb: 'Play both daily games in one day', icon: 'layers', category: 'play' },
   { id: 'board-top3', name: 'Daily Podium', blurb: 'Finish in the top three of a daily board', icon: 'medal', category: 'play' },
   { id: 'board-first', name: 'Daily Champion', blurb: 'Take first place on a daily board', icon: 'crown', category: 'play' },
 ]
+
+export const ACHIEVEMENTS: Achievement[] = ALL_ACHIEVEMENTS.filter(a => !a.hidden)
 
 export interface Lesson { id: string; title: string; minutes: number; tag: string; summary: string; body: string[]; quiz: { q: string; options: string[]; answer: number } }
 export const LESSONS: Lesson[] = [

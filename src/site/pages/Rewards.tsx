@@ -12,7 +12,7 @@ export function Rewards() {
   const { state, d } = useStore(); const [tab, setTab] = useState<string>('all'); const [afford, setAfford] = useState(false)
   const list = REWARDS.filter(r => (tab === 'all' || r.category === tab) && (!afford || r.points <= d.available))
   return <div className="container">
-    <div className="page-hero between" style={{ alignItems: 'flex-end', flexWrap: 'wrap' }}><div><p className="eyebrow">Reward marketplace</p><h1>Use your points</h1><p>Coffee, skincare, treatments, experiences and a carefully governed hero reward. Every reward shows points, availability, eligibility and terms.</p></div>{state.member && <div className="card card-pad" style={{ textAlign: 'right' }}><span className="tiny muted">Available to redeem</span><div className="serif tnum" style={{ fontSize: 36, lineHeight: 1 }}>{n(d.available)}</div><span className="small muted">Glow Points</span></div>}</div>
+    <div className="page-hero between" style={{ alignItems: 'flex-end', flexWrap: 'wrap' }}><div><p className="eyebrow"><Link to="/rewards" className="copper">Kessora Rewards</Link> · Catalogue</p><h1>Use your points</h1><p>Coffee, skincare, treatments, experiences and a carefully governed hero reward. Every reward shows points, availability, eligibility and terms.</p></div>{state.member && <div className="card card-pad" style={{ textAlign: 'right' }}><span className="tiny muted">Available to redeem</span><div className="serif tnum" style={{ fontSize: 36, lineHeight: 1 }}>{n(d.available)}</div><span className="small muted">Glow Points</span></div>}</div>
     <div className="shop-toolbar"><div className="chips"><button className={`chip ${tab === 'all' ? 'active' : ''}`} onClick={() => setTab('all')}>All</button>{REWARD_TABS.map(t => <button key={t.key} className={`chip ${tab === t.key ? 'active' : ''}`} onClick={() => setTab(t.key)}>{t.label}</button>)}</div>{state.member && <label className="row small"><input type="checkbox" checked={afford} onChange={e => setAfford(e.target.checked)} /> Only what I can redeem now</label>}</div>
     <div className="rgrid" style={{ marginTop: 8 }}>{list.map(r => <RewardCard key={r.id} reward={r} />)}</div>
     {!list.length && <div className="empty"><h3>Nothing here yet</h3><p>Keep earning. Your next reward is closer than you think.</p></div>}
@@ -22,7 +22,7 @@ export function Rewards() {
 
 export function RewardDetail({ inApp }: { inApp?: boolean }) {
   const { id } = useParams(); const r = rewardById(id ?? ''); const { state, d, actions } = useStore(); const L = useLinks(); const [confirm, setConfirm] = useState(false); const [done, setDone] = useState<string | null>(null)
-  if (!r) return <Navigate to={L.rewards} replace />
+  if (!r) return <Navigate to={L.app ? L.rewards : '/rewards/all'} replace />
   const stock = state.admin.rewardStock[r.id]; const out = stock !== null && stock !== undefined && stock <= 0
   const tierOk = !r.minTier || TIERS.findIndex(t => t.key === d.tier.key) >= TIERS.findIndex(t => t.key === r.minTier)
   const can = !!state.member && d.available >= r.points && tierOk && !out && r.points > 0

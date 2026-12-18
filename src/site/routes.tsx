@@ -13,6 +13,8 @@ import { OurStory, Help, NotFound } from './pages/Static'
 import { Cart, Checkout, OrderConfirm } from './pages/Commerce'
 import { Account } from './pages/Account'
 import { Join, SignIn } from './pages/Auth'
+import { Programme, Membership } from './pages/Programme'
+import { Creators, CreatorPortal } from './pages/Creators'
 
 export const siteRoutes = <>
   <Route index element={<Home />} />
@@ -21,7 +23,11 @@ export const siteRoutes = <>
   <Route path="skin-solutions" element={<SkinSolutions />} />
   <Route path="ritual" element={<Ritual />} />
   <Route path="glow-club" element={<GlowClub />} />
-  <Route path="rewards" element={<Rewards />} />
+  <Route path="rewards" element={<Programme />} />
+  <Route path="rewards/all" element={<Rewards />} />
+  <Route path="membership" element={<Membership />} />
+  <Route path="creators" element={<Creators />} />
+  <Route path="creators/portal" element={<CreatorPortal />} />
   <Route path="rewards/:id" element={<RewardDetail />} />
   <Route path="leaderboard" element={<Leaderboard />} />
   <Route path="activity" element={<Activity />} />

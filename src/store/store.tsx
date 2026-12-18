@@ -1,13 +1,14 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react'
-import type { State, Member, RacePick, LedgerEntry, CartItem, Order, Redemption, Review, Referral, AuditEntry, UserActivity, AdminSettings } from './types'
+import type { State, Member, RacePick, LedgerEntry, CartItem, Order, Redemption, Review, Referral, AuditEntry, UserActivity, AdminSettings, Affiliate, AffiliateSale, Privilege } from './types'
 import { PRODUCTS, productById, POINTS_PER_DOLLAR, FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/data/products'
 import { REWARDS, rewardById } from '@/data/rewards'
 import { TIERS, tierFor, nextTier, MILESTONES, MISSIONS, STREAK_BONUS, DAILY_ENGAGEMENT_CAP, MONTHLY_ENGAGEMENT_CAP, WELCOME_POINTS, WEEKLY_CHALLENGES, ACHIEVEMENTS, LESSONS, LEADERBOARD_PURCHASE_CAP, SPIN_PRIZES, REFERRAL_MILESTONES, REFERRAL_STATES, DEFAULT_THRESHOLDS, FIRST_PURCHASE_BONUS, REFERRAL_REWARD, FRIEND_DISCOUNT, QUALIFICATION_DAYS } from '@/data/club'
-import { GAMES, dailyBoard, type GameId } from '@/data/games'
+import { GAMES, POWERUPS, dailyBoard, type GameId, type PowerUpId } from '@/data/games'
+import { POINT_VALUE_SGD } from '@/data/club'
 import type { ReferralStatus } from '@/data/club'
 import { LEADERS } from '@/data/community'
 
-const KEY = 'kessora-glow-club-v3'
+const KEY = 'kessora-glow-club-v4'
 export const uid = () => Math.random().toString(36).slice(2, 10)
 export const today = (d = new Date()) => d.toISOString().slice(0, 10)
 const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d }
@@ -24,10 +25,26 @@ const defaultAdmin = (): AdminSettings => ({
   pointsPerDollar: POINTS_PER_DOLLAR, welcomePoints: WELCOME_POINTS, firstPurchaseBonus: FIRST_PURCHASE_BONUS, referralReward: REFERRAL_REWARD, friendDiscount: FRIEND_DISCOUNT, qualificationDays: QUALIFICATION_DAYS, referralLimit: 5,
   thresholds: { ...DEFAULT_THRESHOLDS },
   race: { win: 10, podium: 40, dailyCap: 50, freeEntries: 3, enabled: true },
+  privilege: { enabled: true, title: 'A deluxe Bounce & Firm Cream, on us', body: 'Buy any item this month and a deluxe 15 g PDRN Bounce & Firm Cream is added to your order, free.', terms: 'One Ritual & Privilege per member per calendar month. Unlocks with your first order of the month. Not exchangeable for cash.' },
+  tierContent: {}, tiersPending: true, creditCapPercent: 50, affiliateRate: 10,
 })
+/* Creator Collective demo data: two approved creators with history and two applications awaiting review. */
+function seedAffiliates(): Affiliate[] {
+  const sales = (amounts: number[], rate: number, startDaysAgo: number, step: number): AffiliateSale[] => amounts.map((amount, i) => { const age = startDaysAgo - i * step; return { id: 'AS-' + (1000 + i) + '-' + startDaysAgo, ts: isoDaysAgo(Math.max(1, age)), orderId: 'KS-' + (2100 + i * 7 + startDaysAgo), amount, commission: Math.round(amount * rate) / 100, status: age > 45 ? 'paid' as const : age > 14 ? 'approved' as const : 'pending' as const } })
+  const paidOf = (ss: AffiliateSale[]) => Math.round(ss.filter(x => x.status === 'paid').reduce((t, x) => t + x.commission, 0) * 100) / 100
+  const maya = sales([265, 98, 118, 525, 98, 265, 58, 118, 216, 98, 265, 138, 78, 265, 118, 98], 10, 92, 6)
+  const darren = sales([98, 265, 118, 98, 525, 265, 58, 98, 138, 265, 98, 118, 265, 78, 98, 265, 118, 525, 98, 128, 265, 98], 10, 88, 4)
+  return [
+    { id: 'af-maya', name: 'Maya Lim', email: 'maya@example.com', platform: 'Instagram', handle: '@mayaglows', audience: '48,000', why: 'Skincare routines for humid weather.', code: 'MAYA10', status: 'approved', appliedAt: isoDaysAgo(104), approvedAt: isoDaysAgo(101), rate: 10, clicks: 1842, sales: maya, payouts: [{ id: 'AP-1', ts: isoDaysAgo(40), amount: paidOf(maya), status: 'paid', method: 'PayNow' }] },
+    { id: 'af-darren', name: 'Darren Koh', email: 'darren@example.com', platform: 'TikTok', handle: '@darrenskin', audience: '121,000', why: 'Honest ingredient breakdowns for men.', code: 'DARREN10', status: 'approved', appliedAt: isoDaysAgo(96), approvedAt: isoDaysAgo(94), rate: 10, clicks: 3410, sales: darren, payouts: [{ id: 'AP-2', ts: isoDaysAgo(40), amount: paidOf(darren), status: 'paid', method: 'Bank transfer' }] },
+    { id: 'af-priya', name: 'Priya Sharma', email: 'priya@example.com', platform: 'YouTube', handle: 'Priya Skin Diaries', audience: '18,500', why: 'Long-form reviews after four weeks of use.', code: 'PRIYA10', status: 'pending', appliedAt: isoDaysAgo(2), rate: 10, clicks: 0, sales: [], payouts: [] },
+    { id: 'af-hana', name: 'Hana Sato', email: 'hana@example.com', platform: 'Instagram', handle: '@hana.dailyskin', audience: '6,200', why: 'A small, loyal following that asks me what I use.', code: 'HANA10', status: 'pending', appliedAt: isoDaysAgo(1), rate: 10, clicks: 0, sales: [], payouts: [] },
+  ]
+}
 export const initialState = (): State => ({
   version: 1, member: null, ledger: [], cart: [], wishlist: [], orders: [], routine: { am: [], pm: [] }, routineLog: {}, checkins: [],
   missionsDone: {}, lessonsDone: [], reviews: [], referrals: [], redemptions: [], savedRewards: [], achievements: {}, weeklyBonusClaimed: [], spins: {}, streakShields: 0, seenAchievements: [], race: { picks: [], entries: {} }, games: { best: {}, plays: {}, rewarded: {}, allTime: {} }, scans: [],
+  affiliates: seedAffiliates(), affiliateSession: null, refVisit: null, privileges: [],
   userActivity: [], audit: [], admin: defaultAdmin(), prompts: { barDismissed: false, rewardReveal: false, giftDrawerSeenFor: [] },
 })
 
@@ -42,7 +59,7 @@ export function demoState(base: State): State {
   const L: LedgerEntry[] = []
   const add = (n: number, type: LedgerEntry['type'], source: string, points: number, note: string, lb = true) => L.push({ id: uid(), ts: isoDaysAgo(n), type, source, points, note, leaderboardEligible: lb })
   add(560, 'earn', 'welcome', 500, 'Welcome to Glow Club')
-  add(555, 'earn', 'order', 1880, 'Order KS-1042 · The Complete 7')
+  add(555, 'earn', 'order', 1880, 'Order KS-1042 · The Complete Ritual')
   add(555, 'earn', 'bonus', 500, 'First purchase bonus')
   add(540, 'earn', 'profile', 200, 'Skin profile completed')
   add(520, 'earn', 'order', 850, 'Order KS-1103 · VC Glow Boost Dual-Action Serum')
@@ -51,10 +68,10 @@ export function demoState(base: State): State {
   add(380, 'earn', 'order', 2625, 'Order KS-1240 · The Essential 3')
   add(350, 'earn', 'weekly', 150, '7-Day Barrier Reset completed')
   add(290, 'earn', 'order', 850, 'Order KS-1302 · VA Firming Micro-Sculpt Serum')
-  add(260, 'earn', 'order', 725, 'Order KS-1355 · No Tox Firming Eye Cream')
+  add(260, 'earn', 'order', 725, 'Order KS-1355 · Youth-Activate Serum')
   add(150, 'earn', 'order', 900, 'Order KS-1466 · PDRN Bounce & Firm Cream')
   add(120, 'earn', 'order', 850, 'Order KS-1520 · VC Glow Boost Dual-Action Serum')
-  add(80, 'earn', 'order', 2625, 'Order KS-1588 · The Complete 7')
+  add(80, 'earn', 'order', 2625, 'Order KS-1588 · The Complete Ritual')
   add(40, 'earn', 'order', 725, 'Order KS-1634 · VC Glow Boost Dual-Action Serum')
   add(30, 'earn', 'monthly', 300, 'Glow Together completed')
   const friends: [string, string, number][] = [['Sofia T.', 'sofia@example.com', 475], ['Chloe D.', 'chloe@example.com', 400], ['Mei Lin W.', 'mei@example.com', 330], ['Hannah K.', 'hannah@example.com', 260], ['Priya N.', 'priya@example.com', 200], ['Jasmine O.', 'jasmine@example.com', 140], ['Aisha R.', 'aisha@example.com', 90], ['Nadia S.', 'nadia@example.com', 35]]
@@ -88,7 +105,7 @@ export function demoState(base: State): State {
   const ach: Record<string, string> = { 'first-glow': isoDaysAgo(500), 'glow-getter': isoDaysAgo(420), 'spa-retreat': isoDaysAgo(150), 'ritual-regular': isoDaysAgo(0), 'streak-7': isoDaysAgo(0), 'review-maven': isoDaysAgo(490), 'referral-circle': isoDaysAgo(470), 'barrier-reset': isoDaysAgo(350), 'first-order': isoDaysAgo(555), 'first-redeem': isoDaysAgo(410), 'radiant': isoDaysAgo(420), 'luminous': isoDaysAgo(150), 'weekend-ready': isoDaysAgo(120), 'referral-3': isoDaysAgo(330), 'referral-5': isoDaysAgo(200), 'glow-together': isoDaysAgo(30), 'skin-profile': isoDaysAgo(540), 'complete-ritual': isoDaysAgo(380), 'routine-builder': isoDaysAgo(550), 'store-visit': isoDaysAgo(300), 'learner': isoDaysAgo(300), 'anniversary': isoDaysAgo(188), 'first-spin': isoDaysAgo(3), 'race-first': isoDaysAgo(2) }
   return {
     ...base, member: m, ledger: L, orders, redemptions, checkins, routineLog, achievements: ach, demoSeeded: true,
-    routine: { am: ['cleanser', 'essence', 'serum', 'sculpt-serum', 'eye-cream'], pm: ['cleanser', 'essence', 'renew-serum', 'sculpt-serum', 'cream'], savedAt: isoDaysAgo(550) },
+    routine: { am: ['cleanser', 'essence', 'serum', 'cream'], pm: ['cleanser', 'essence', 'renew-serum', 'sculpt-serum', 'cream'], savedAt: isoDaysAgo(550) },
     reviews: [{ id: uid(), productId: 'serum', rating: 5, text: 'Two weeks in and my skin looks lit from within.', ts: isoDaysAgo(490), verified: true, orderId: 'KS-1103' }],
     referrals,
     spins: { [today(daysAgo(1))]: 'p20', [today(daysAgo(2))]: 'p10', [today(daysAgo(3))]: 'p50' },
@@ -126,6 +143,11 @@ type Action =
   | { type: 'ACTIVITY_ADD'; item: UserActivity }
   | { type: 'AUDIT'; entry: AuditEntry }
   | { type: 'ADMIN'; patch: Partial<AdminSettings> }
+  | { type: 'AFF_ADD'; affiliate: Affiliate }
+  | { type: 'AFF_PATCH'; id: string; patch: Partial<Affiliate> }
+  | { type: 'AFF_SESSION'; id: string | null }
+  | { type: 'REF_VISIT'; visit: State['refVisit'] }
+  | { type: 'PRIVILEGE'; privilege: Privilege }
   | { type: 'APPROVE'; id: string; approve: boolean; note?: string }
   | { type: 'ORDER_STATUS'; id: string; status: Order['status'] }
   | { type: 'STREAK_PROTECT'; month: string; day: string; useShield?: boolean }
@@ -141,7 +163,7 @@ function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'HYDRATE': return a.state
     case 'SIGN_IN_DEMO': return demoState({ ...initialState(), admin: s.admin, audit: s.audit })
-    case 'SIGN_OUT': return { ...initialState(), admin: s.admin, audit: s.audit, prompts: { ...s.prompts, rewardReveal: false } }
+    case 'SIGN_OUT': return { ...initialState(), admin: s.admin, audit: s.audit, prompts: { ...s.prompts, rewardReveal: false }, affiliates: s.affiliates, affiliateSession: s.affiliateSession, refVisit: s.refVisit }
     case 'JOIN': {
       const { consent: c, ...rest } = a.member
       const m: Member = { ...rest, id: uid(), memberId: 'KS-' + Math.floor(20000 + Math.random() * 79999), joinedAt: new Date().toISOString(), referralCode: (a.member.firstName.toUpperCase() + '-GLOW').replace(/\s/g, ''), oneForOneUsed: false, welcomeSeen: false, storeVisited: false, addresses: [], consent: { marketing: c?.marketing ?? true, publicActivity: c?.publicActivity ?? false, push: c?.push ?? true } }
@@ -179,6 +201,11 @@ function reducer(s: State, a: Action): State {
     case 'ACTIVITY_ADD': return { ...s, userActivity: [a.item, ...s.userActivity].slice(0, 50) }
     case 'AUDIT': return { ...s, audit: [a.entry, ...s.audit].slice(0, 200) }
     case 'ADMIN': return { ...s, admin: { ...s.admin, ...a.patch } }
+    case 'AFF_ADD': return { ...s, affiliates: [a.affiliate, ...s.affiliates] }
+    case 'AFF_PATCH': return { ...s, affiliates: s.affiliates.map(x => x.id === a.id ? { ...x, ...a.patch } : x) }
+    case 'AFF_SESSION': return { ...s, affiliateSession: a.id }
+    case 'REF_VISIT': return { ...s, refVisit: a.visit }
+    case 'PRIVILEGE': return { ...s, privileges: [a.privilege, ...(s.privileges ?? [])] }
     case 'APPROVE': {
       const r = s.redemptions.find(x => x.id === a.id); const rw = r && rewardById(r.rewardId); if (!r || !rw) return s
       const ledger = s.ledger.filter(e => !(e.type === 'pending' && e.source === 'reward-hold' && e.note.includes(rw.name)))
@@ -223,6 +250,9 @@ function reducer(s: State, a: Action): State {
 
 const BALL_NAME = (id: string) => ({ serum: 'Serum', cream: 'Cream', cleanser: 'Cleanser', essence: 'Essence' } as Record<string, string>)[id] ?? id
 /* ---------- Derived selectors ---------- */
+/** A tier with the admin's name and benefit copy applied over the defaults. */
+export function tierView(s: State, t: typeof TIERS[number]) { const c = s.admin.tierContent?.[t.key]; return c ? { ...t, name: c.name || t.name, short: c.name || t.short, benefits: c.benefits?.length ? c.benefits : t.benefits } : t }
+export const tiersView = (s: State) => TIERS.map(t => tierView(s, t))
 export function derive(s: State) {
   const balance = s.ledger.filter(e => e.type !== 'pending').reduce((t, e) => t + e.points, 0)
   const earned = s.ledger.filter(e => e.points > 0 && e.type !== 'pending').reduce((t, e) => t + e.points, 0)
@@ -236,8 +266,9 @@ export function derive(s: State) {
   const thresholds = s.admin.thresholds ?? DEFAULT_THRESHOLDS
   // Tier points come only from purchases and qualified referrals, so play and check-ins cannot buy a tier
   const tierPoints = s.ledger.filter(e => ['order', 'referral', 'referral-bonus'].includes(e.source) && e.type !== 'pending').reduce((t, e) => t + e.points, 0)
-  const tier = tierFor(tierPoints, successfulReferrals, thresholds)
-  const next = nextTier(tierPoints, successfulReferrals, thresholds)
+  const tier = tierView(s, tierFor(tierPoints, successfulReferrals, thresholds))
+  const nx = nextTier(tierPoints, successfulReferrals, thresholds); const next = nx ? { ...nx, tier: tierView(s, nx.tier) } : null
+  const privilegeMonth = (s.privileges ?? []).find(p => p.month === monthKey()) ?? null
   const pointsPerDollar = s.admin.pointsPerDollar ?? POINTS_PER_DOLLAR
   const nextMilestone = MILESTONES.find(m => m.points > lifetime) ?? null
   const cartCount = s.cart.reduce((t, c) => t + c.qty, 0)
@@ -259,7 +290,7 @@ export function derive(s: State) {
   const raceEntriesToday = s.race.entries[d] ?? 0
   const raceEntriesAllowed = (s.admin.race?.freeEntries ?? 3) + TIERS.findIndex(t => t.key === tier.key)
   const racePointsToday = s.ledger.filter(e => e.ts.slice(0, 10) === d && e.source === 'race').reduce((t, e) => t + e.points, 0)
-  return { tierPoints, engagementMonth, raceEntriesToday, raceEntriesAllowed, racePointsToday, spunToday, spinStreak, successfulReferrals, thresholds, pointsPerDollar, nextReward, balance, earned, redeemed, pending, held, available: balance - held, lifetime, tier, next, nextMilestone, cartCount, cartSubtotal, missionsToday, checkedInToday, streak, routineCheckins, weekRoutines, engagementToday, weeklyPoints: weekly, expiring }
+  return { privilegeMonth, tierPoints, engagementMonth, raceEntriesToday, raceEntriesAllowed, racePointsToday, spunToday, spinStreak, successfulReferrals, thresholds, pointsPerDollar, nextReward, balance, earned, redeemed, pending, held, available: balance - held, lifetime, tier, next, nextMilestone, cartCount, cartSubtotal, missionsToday, checkedInToday, streak, routineCheckins, weekRoutines, engagementToday, weeklyPoints: weekly, expiring }
 }
 function computeStreak(checkins: string[]) {
   if (!checkins.length) return 0
@@ -292,7 +323,7 @@ interface Toast { id: string; msg: string; icon?: string; copper?: boolean }
 const StoreCtx = createContext<Ctx | null>(null)
 
 function load(): State {
-  try { const raw = localStorage.getItem(KEY); if (raw) { const p = JSON.parse(raw); if (p && p.version === 1) return { ...initialState(), ...p, race: p.race ?? { picks: [], entries: {} }, games: p.games ?? { best: {}, plays: {}, rewarded: {}, allTime: {} }, scans: p.scans ?? [], admin: { ...defaultAdmin(), ...(p.admin ?? {}), race: { ...defaultAdmin().race, ...(p.admin?.race ?? {}) } } } } } catch {}
+  try { const raw = localStorage.getItem(KEY); if (raw) { const p = JSON.parse(raw); if (p && p.version === 1) return { ...initialState(), ...p, race: p.race ?? { picks: [], entries: {} }, games: p.games ?? { best: {}, plays: {}, rewarded: {}, allTime: {} }, scans: p.scans ?? [], affiliates: p.affiliates ?? seedAffiliates(), affiliateSession: p.affiliateSession ?? null, refVisit: p.refVisit ?? null, privileges: p.privileges ?? [], admin: { ...defaultAdmin(), ...(p.admin ?? {}), race: { ...defaultAdmin().race, ...(p.admin?.race ?? {}) } } } } } catch {}
   return initialState()
 }
 
@@ -336,18 +367,31 @@ function makeActions(dispatch: React.Dispatch<Action>, get: () => State, toast: 
     setQty(productId: string, qty: number) { if (qty <= 0) dispatch({ type: 'CART_REMOVE', productId }); else dispatch({ type: 'CART_SET', productId, qty }) },
     removeFromCart(productId: string) { dispatch({ type: 'CART_REMOVE', productId }) },
     toggleWish(productId: string) { const s = get(); dispatch({ type: 'WISH_TOGGLE', productId }); toast(s.wishlist.includes(productId) ? 'Removed from saved items' : 'Saved to wishlist', { icon: 'heart' }) },
-    placeOrder(opts: { voucher?: Redemption; express?: boolean; address: string; referralCode?: string }) {
+    placeOrder(opts: { voucher?: Redemption; express?: boolean; address: string; referralCode?: string; creditPoints?: number }) {
       const s = get(); const d = derive(s); const items = s.cart.map(c => ({ productId: c.productId, qty: c.qty, price: c.gift ? 0 : (productById(c.productId)?.price ?? 0), gift: c.gift }))
       const subtotal = items.reduce((t, i) => t + i.price * i.qty, 0)
       const friend = !!(s.member && !s.orders.length && opts.referralCode && /-GLOW$/i.test(opts.referralCode.trim()) && opts.referralCode.trim().toUpperCase() !== s.member.referralCode)
       const vr = opts.voucher ? rewardById(opts.voucher.rewardId) : null
       const discount = (vr && subtotal >= (vr.minSpend ?? 0) ? (vr.voucherValue ?? 0) : 0) + (friend ? Math.round(subtotal * (s.admin.friendDiscount ?? FRIEND_DISCOUNT) / 100) : 0)
       const shipping = opts.express ? 0 : subtotal >= FREE_SHIPPING_THRESHOLD || d.tier.key === 'luminous' || d.tier.key === 'ambassador' ? 0 : SHIPPING_FEE
-      const total = Math.max(0, subtotal - discount + shipping)
+      // wallet credit: Glow Points spent as money off, capped at a share of the basket and at the balance
+      const afterDiscount = Math.max(0, subtotal - discount)
+      const maxCreditPts = s.member ? Math.min(d.available, Math.floor((afterDiscount * (s.admin.creditCapPercent ?? 50) / 100) / POINT_VALUE_SGD)) : 0
+      const creditPoints = Math.max(0, Math.min(Math.floor((opts.creditPoints ?? 0) / 200) * 200, Math.floor(maxCreditPts / 200) * 200))
+      const creditValue = Math.round(creditPoints * POINT_VALUE_SGD * 100) / 100
+      const paidForGoods = Math.max(0, afterDiscount - creditValue)
+      const total = Math.max(0, paidForGoods + shipping)
       const mult = s.member ? d.tier.multiplier : 0
-      const pointsEarned = Math.round(subtotal * (s.admin.pointsPerDollar ?? POINTS_PER_DOLLAR) * mult)
-      const order: Order = { id: 'KS-' + Math.floor(1700 + Math.random() * 8000), ts: new Date().toISOString(), items, subtotal, discount, shipping, total, status: 'processing', pointsEarned, voucherUsed: opts.voucher?.id, express: opts.express, address: opts.address, pointsAt: mult }
+      const privilegeOpen = !!(s.member && s.admin.privilege?.enabled && !d.privilegeMonth && subtotal > 0)
+      // points are earned on what was actually paid for goods, never on discounts or wallet credit
+      const pointsEarned = Math.round(paidForGoods * (s.admin.pointsPerDollar ?? POINTS_PER_DOLLAR) * mult)
+      const order: Order = { id: 'KS-' + Math.floor(1700 + Math.random() * 8000), ts: new Date().toISOString(), items, subtotal, discount, shipping, total, status: 'processing', pointsEarned, voucherUsed: opts.voucher?.id, express: opts.express, address: opts.address, pointsAt: mult, creditPoints, creditValue }
       dispatch({ type: 'ORDER_PLACE', order })
+      if (creditPoints > 0) dispatch({ type: 'SPEND', source: 'credit', points: creditPoints, note: `Wallet credit · Order ${order.id} · S$${creditValue.toFixed(2)} off` })
+      if (privilegeOpen) { dispatch({ type: 'PRIVILEGE', privilege: { month: monthKey(), orderId: order.id, title: s.admin.privilege.title, code: 'RP-' + uid().slice(0, 5).toUpperCase(), ts: order.ts } }); toast(`Ritual & Privilege unlocked · ${s.admin.privilege.title}`, { icon: 'crown', copper: true }) }
+      // Creator Collective: credit the creator whose link brought this visitor, within 30 days
+      const rv = s.refVisit; const creator = rv && Date.now() - new Date(rv.ts).getTime() < 30 * 864e5 ? s.affiliates.find(x => x.code === rv.code && x.status === 'approved') : undefined
+      if (creator && paidForGoods > 0 && creator.email !== s.member?.email) { const sale: AffiliateSale = { id: 'AS-' + uid().slice(0, 6), ts: order.ts, orderId: order.id, amount: Math.round(paidForGoods * 100) / 100, commission: Math.round(paidForGoods * creator.rate) / 100, status: 'pending' }; dispatch({ type: 'AFF_PATCH', id: creator.id, patch: { sales: [sale, ...creator.sales] } }); dispatch({ type: 'REF_VISIT', visit: null }) }
       if (opts.voucher) dispatch({ type: 'REDEMPTION_SET', id: opts.voucher.id, status: 'used' })
       if (s.member) {
         if (pointsEarned > 0) dispatch({ type: 'EARN', source: 'order', points: pointsEarned, note: `Order ${order.id}`, leaderboardEligible: true })
@@ -507,6 +551,38 @@ function makeActions(dispatch: React.Dispatch<Action>, get: () => State, toast: 
       else toast(`${BALL_NAME(result[0])} wins. Better luck next race.`, { icon: 'flame' })
       audit('system', 'race.settle', `${roundId} · ${result[0]} · ${s.member.firstName} +${pts}`)
     },
+    /* Wallet: Glow Points buy power-ups in the game */
+    buyPowerUp(id: PowerUpId) {
+      const s = get(); const d = derive(s); const pu = POWERUPS[id]
+      if (!s.member) { toast('Join Glow Club to use power-ups'); return false }
+      if (d.available < pu.cost) { toast(`You need ${(pu.cost - d.available).toLocaleString()} more points for ${pu.name}`); return false }
+      dispatch({ type: 'SPEND', source: 'powerup', points: pu.cost, note: `Power-up · ${pu.name} · Beauty Crush` }); return true
+    },
+    /* Creator Collective */
+    affiliateApply(f: { name: string; email: string; platform: string; handle: string; audience: string; why: string }) {
+      const s = get(); const existing = s.affiliates.find(x => x.email.toLowerCase() === f.email.trim().toLowerCase())
+      if (existing) { dispatch({ type: 'AFF_SESSION', id: existing.id }); toast('You have already applied. Opening your portal.'); return existing }
+      const base = (f.name.trim().split(/\s+/)[0] || 'KESSORA').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8) || 'KESSORA'
+      let code = base + '10'; let i = 1; while (s.affiliates.some(x => x.code === code)) code = base + (10 + i++)
+      const affiliate: Affiliate = { id: 'af-' + uid().slice(0, 6), ...f, email: f.email.trim(), code, status: 'pending', appliedAt: new Date().toISOString(), rate: s.admin.affiliateRate ?? 10, clicks: 0, sales: [], payouts: [] }
+      dispatch({ type: 'AFF_ADD', affiliate }); dispatch({ type: 'AFF_SESSION', id: affiliate.id }); audit('creator', 'affiliate.apply', `${affiliate.name} · ${affiliate.platform} ${affiliate.handle}`); return affiliate
+    },
+    affiliateSignIn(email: string) { const a = get().affiliates.find(x => x.email.toLowerCase() === email.trim().toLowerCase()); if (!a) return false; dispatch({ type: 'AFF_SESSION', id: a.id }); return true },
+    affiliateSignOut() { dispatch({ type: 'AFF_SESSION', id: null }) },
+    /** Called when a visitor arrives through a creator link (?ref=CODE). Counts one click per visit. */
+    affiliateVisit(code: string) {
+      const s = get(); const c = code.trim().toUpperCase(); const a = s.affiliates.find(x => x.code === c && x.status === 'approved'); if (!a) return
+      if (s.refVisit?.code === c && Date.now() - new Date(s.refVisit.ts).getTime() < 30 * 60 * 1000) return
+      dispatch({ type: 'AFF_PATCH', id: a.id, patch: { clicks: a.clicks + 1 } }); dispatch({ type: 'REF_VISIT', visit: { code: c, ts: new Date().toISOString() } })
+    },
+    affiliateDecide(id: string, approve: boolean) { const a = get().affiliates.find(x => x.id === id); if (!a) return; dispatch({ type: 'AFF_PATCH', id, patch: { status: approve ? 'approved' : 'rejected', approvedAt: approve ? new Date().toISOString() : undefined } }); audit('admin', approve ? 'affiliate.approve' : 'affiliate.reject', `${a.name} · ${a.code}`); toast(`${a.name} ${approve ? 'approved' : 'declined'}`) },
+    affiliateConfirmSales(id: string) { const a = get().affiliates.find(x => x.id === id); if (!a) return; dispatch({ type: 'AFF_PATCH', id, patch: { sales: a.sales.map(x => x.status === 'pending' ? { ...x, status: 'approved' as const } : x) } }); audit('admin', 'affiliate.sales.confirm', a.name) },
+    affiliatePayout(id: string) {
+      const a = get().affiliates.find(x => x.id === id); if (!a) return; const due = Math.round(a.sales.filter(x => x.status === 'approved').reduce((t, x) => t + x.commission, 0) * 100) / 100
+      if (due <= 0) { toast('Nothing approved to pay out yet'); return }
+      dispatch({ type: 'AFF_PATCH', id, patch: { sales: a.sales.map(x => x.status === 'approved' ? { ...x, status: 'paid' as const } : x), payouts: [{ id: 'AP-' + uid().slice(0, 5), ts: new Date().toISOString(), amount: due, status: 'paid', method: 'PayNow' }, ...a.payouts] } })
+      audit('admin', 'affiliate.payout', `${a.name} · S$${due.toFixed(2)}`); toast(`Payout recorded · S$${due.toFixed(2)} to ${a.name}`)
+    },
     /* Skin Scan: scores are kept, the photo is not. Points once a week. */
     saveScan(scores: Record<string, number>, overall: number) {
       const s = get(); if (!s.member) return null
@@ -576,7 +652,7 @@ function checkAchievements(s: State, d: ReturnType<typeof derive>, dispatch: Rea
   if (s.orders.length) unlock('first-order'); if (s.redemptions.length) unlock('first-redeem'); if (s.redemptions.filter(r => r.rewardId === 'coffee').length >= 5) unlock('coffee-club')
   const owned = new Set(s.orders.flatMap(o => o.items.flatMap(i => productById(i.productId)?.includes ?? [i.productId])))
   if (['essence', 'serum', 'cream'].every(p => owned.has(p))) unlock('complete-ritual')
-  if (['cleanser', 'essence', 'serum', 'sculpt-serum', 'renew-serum', 'eye-cream', 'cream'].every(p => owned.has(p))) unlock('complete-7')
+  if (['cleanser', 'essence', 'serum', 'sculpt-serum', 'renew-serum', 'cream'].every(p => owned.has(p))) unlock('complete-7')
   const pmNights = [0, 1, 2, 3, 4, 5, 6].every(n => s.routineLog[today(daysAgo(n))]?.pm); if (pmNights) unlock('night-owl')
   if (s.member.joinedAt && Date.now() - new Date(s.member.joinedAt).getTime() > 365 * 864e5) unlock('anniversary')
 }

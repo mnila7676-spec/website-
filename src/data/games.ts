@@ -10,7 +10,16 @@ export const GAMES: Record<GameId, GameConfig> = {
   dive: { id: 'dive', name: 'Glow Dive', tagline: 'Dive deep. Rise with treasure.', blurb: 'Steer the dropper past the reef, then catch up to ten creatures on the way back up.', target: 1800, playPts: 5, targetPts: 10, cover: asset('/images/play/cover-dive.jpg'), to: '/app/play/dive', unit: 'pts' },
   crush: { id: 'crush', name: 'Beauty Crush', tagline: 'Match three. Build the glow.', blurb: 'Swap neighbouring pieces to match three or more before your moves run out.', target: 4000, playPts: 5, targetPts: 10, cover: asset('/images/play/cover-crush.jpg'), to: '/app/play/crush', unit: 'pts' },
 }
-export const GAME_LIST: GameConfig[] = [GAMES.dive, GAMES.crush]
+/* Beauty Crush is the one live game. Glow Dive is kept in the code but hidden from members. */
+export const GAME_LIST: GameConfig[] = [GAMES.crush]
+
+/* Power-ups are bought with Glow Points from the wallet. Up to three per board. */
+export type PowerUpId = 'moves' | 'burst'
+export const POWERUPS: Record<PowerUpId, { id: PowerUpId; name: string; blurb: string; cost: number }> = {
+  moves: { id: 'moves', name: '+5 moves', blurb: 'Five more moves on this board', cost: 120 },
+  burst: { id: 'burst', name: 'Glow burst', blurb: 'Tap a piece to clear the 3 by 3 around it', cost: 80 },
+}
+export const MAX_POWERUPS = 3
 
 export const dayKey = (d = new Date()) => d.toISOString().slice(0, 10)
 export function hash32(str: string) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }

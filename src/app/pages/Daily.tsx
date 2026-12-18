@@ -25,7 +25,6 @@ export function MissionList({ skip = [] }: { skip?: string[] } = {}) {
   ]
   const gamesDone = state.games?.rewarded[today] ?? []
   rows.splice(3, 0,
-    { id: 'dive', icon: 'droplet', title: 'Play Glow Dive', sub: gamesDone.includes('dive:target') ? 'Target reached today' : `Beat ${n(GAMES.dive.target)} for +${GAMES.dive.targetPts} more`, pts: GAMES.dive.playPts, done: gamesDone.includes('dive:play'), go: () => nav('/app/play/dive') },
     { id: 'crush', icon: 'sparkle', title: 'Play Beauty Crush', sub: gamesDone.includes('crush:target') ? 'Target reached today' : `Beat ${n(GAMES.crush.target)} for +${GAMES.crush.targetPts} more`, pts: GAMES.crush.playPts, done: gamesDone.includes('crush:play'), go: () => nav('/app/play/crush') })
   const scanned = state.ledger.some(e => e.source === 'scan' && e.ts.slice(0, 10) >= weekKey()) || (state.scans?.[0]?.ts.slice(0, 10) ?? '') >= weekKey()
   rows.push({ id: 'scan', icon: 'face', title: 'Weekly Skin Scan', sub: scanned ? 'Done this week' : 'Track your skin from a selfie', pts: 10, done: scanned, go: () => nav('/app/scan') })

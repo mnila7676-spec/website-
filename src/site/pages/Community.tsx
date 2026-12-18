@@ -3,6 +3,7 @@ import { asset } from '@/lib/asset'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/ui'
+import { Podium } from '@/components/Podium'
 import { ActivityFeedList } from '@/components/Ticker'
 import { useStore, leaderboard } from '@/store/store'
 import { n } from '@/lib/format'
@@ -16,8 +17,8 @@ export function LeaderboardPanel({ compact, dark }: { compact?: boolean; dark?: 
     <div className="panel-head"><h3>{period === 'weekly' ? 'Weekly' : period === 'monthly' ? 'Monthly' : 'All-time'} Glow Leaderboard</h3>{compact ? <Link to={L.leaderboard} className="link-arrow">View full leaderboard <Icon name="chevron" className="icon-sm" /></Link> : null}</div>
     <div className={`tabs ${dark ? 'burgundy' : ''}`} style={{ marginBottom: 10 }}>{(['weekly', 'monthly', 'allTime'] as const).map(p => <button key={p} className={period === p ? 'active' : ''} onClick={() => setPeriod(p)}>{p === 'allTime' ? 'All Time' : p[0].toUpperCase() + p.slice(1)}</button>)}</div>
     <p className="tiny muted text-center" style={{ marginBottom: 6 }}><Icon name="sparkle" className="icon-sm copper" /> Top 3 unlock a {period === 'weekly' ? '250' : '1,000'}-point bonus</p>
-    <div className="podium">{[top[1], top[0], top[2]].filter(Boolean).map((r, i) => { const rank = i === 1 ? 1 : i === 0 ? 2 : 3; return <div key={r.name} className={`pod ${rank === 1 ? 'first' : rank === 2 ? 'second' : 'third'}`}>{rank === 1 && <Icon name="crown" className="crown" />}<div className="pod-ring">{r.initials}<span className="pod-rank">{rank}</span></div><b>{r.name}</b><small className="tnum">{n(r.points)} pts</small></div> })}</div>
-    <ul className="lb-list">{rest.map((r, i) => <li key={r.name + i} className={r.you ? 'you' : ''}><span className="rank">{i + 4}</span><Avatar initials={r.initials} variant={r.you ? 'burgundy' : ''} /><span>{r.you ? 'You' : r.name}</span><span className="tnum">{n(r.points)} pts</span></li>)}
+    <Podium key={period} dark={dark} rows={top.map(r => ({ name: r.name, initials: r.initials, value: r.points, you: r.you }))} />
+    <ul className="lb-list clean">{rest.map((r, i) => <li key={r.name + i} className={r.you ? 'you' : ''}><span className="rank">{i + 4}</span><Avatar initials={r.initials} variant={r.you ? 'burgundy' : ''} /><span>{r.you ? 'You' : r.name}</span><span className="tnum">{n(r.points)} pts</span></li>)}
       {you && lb.youIdx >= (compact ? 8 : 15) && <li className="you"><span className="rank">{lb.youIdx + 1}</span><Avatar initials={you.initials} variant="burgundy" /><span>You · #{lb.youIdx + 1}</span><span className="tnum">{n(you.points)} pts</span></li>}</ul>
     {you && lb.gapToTop10 > 0 && <div className="lb-gap"><Icon name="bar-chart" className="icon-sm copper" /> <b>{n(lb.gapToTop10)} pts</b> to Top 10</div>}
     {!state.member && <p className="tiny muted text-center" style={{ marginTop: 10 }}><Link to={L.join} className="copper">Join Glow Club</Link> to appear on the leaderboard with your consent.</p>}
