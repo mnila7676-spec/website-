@@ -14,7 +14,7 @@ export function AppShell() {
   const [time, setTime] = useState(new Date())
   useEffect(() => { const t = setInterval(() => setTime(new Date()), 30000); return () => clearInterval(t) }, [])
   const { actions } = useStore()
-  const immersive = /^\/app\/play\/(dive|crush)/.test(loc.pathname)
+  const immersive = /^\/app\/(play\/(dive|crush)|scan)/.test(loc.pathname)
   const unseen = state.member ? Object.keys(state.achievements).filter(id => !state.seenAchievements.includes(id)) : []
   const mounted = React.useRef(false)
   useEffect(() => { if (!mounted.current) { mounted.current = true; if (unseen.length && (state.demoSeeded || unseen.length > 3)) actions.markAchievementsSeen(unseen) } }, [])

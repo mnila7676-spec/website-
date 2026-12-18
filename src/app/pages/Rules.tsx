@@ -21,6 +21,7 @@ export function AppRules() {
     ['Daily check-in', `${mp('checkin')} pts`, `Plus up to ${STREAK_BONUS[7]} for a seven-day streak.`],
     ['Morning or evening routine', `${mp('am')} pts each`, 'Once each per day.'],
     ['Learn & Earn lesson', `${mp('learn')} pts`, 'One a day.'],
+    ['Weekly Skin Scan', '10 pts', 'Once a week.'],
     ['Daily games', `${GAMES.dive.playPts} + ${GAMES.dive.targetPts} pts`, 'Per game, per day: first finished run, then the target.'],
     ['Weekly and monthly challenges', `${Math.min(...WEEKLY_CHALLENGES.map(c => c.bonus))} to ${Math.max(...WEEKLY_CHALLENGES.map(c => c.bonus))} pts`, 'When every task is done.'],
   ]

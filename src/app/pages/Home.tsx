@@ -9,6 +9,7 @@ import { PRODUCTS, BEST_SELLERS, STEPS, RITUALS, productById } from '@/data/prod
 import { greeting, n } from '@/lib/format'
 import { TodaySection, GlowCircle, YourRewards } from './Today'
 import { PlayStrip } from './Play'
+import { ScanCard } from './Scan'
 
 export function AppHome() {
   const { state, d, actions } = useStore(); const m = state.member
@@ -30,7 +31,7 @@ export function AppHome() {
       <div className="values-row">{[['leaf', 'Clean ingredients'], ['shield', 'Barrier tested'], ['face', 'For all skin types'], ['heart', 'Cruelty free']].map(([i, t]) => <div key={t}><Icon name={i} />{t}</div>)}</div>
     </>}
     <TodaySection />
-    {!m && <PlayStrip />}
+    {!m && <><ScanCard /><PlayStrip /></>}
     <GlowCircle />
     <YourRewards />
     {m && d.nextMilestone && <div className="app-card"><span className="tiny muted">Next milestone</span><div className="row" style={{ marginTop: 8 }}><img src={d.nextMilestone.image} alt="" style={{ width: 84, height: 84, borderRadius: 12, objectFit: 'cover' }} /><div style={{ flex: 1 }}><b className="small">{n(d.nextMilestone.points)} Points</b><div className="serif" style={{ fontSize: 22 }}>{d.nextMilestone.name}</div><p className="tiny muted">{n(d.nextMilestone.points - d.lifetime)} to go. You're on your way!</p><Link to="/app/journey" className="btn btn-sm btn-light" style={{ marginTop: 6 }}>See Journey <Icon name="chevron" className="icon-sm" /></Link></div></div><div style={{ marginTop: 10 }}><Progress value={d.lifetime} max={d.nextMilestone.points} /></div></div>}

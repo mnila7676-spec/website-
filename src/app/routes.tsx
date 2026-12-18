@@ -9,6 +9,7 @@ import { AppSpin } from './pages/Spin'
 import { AppRace } from './pages/Race'
 import { AppPlay } from './pages/Play'
 import { AppRules } from './pages/Rules'
+import { AppScan } from './pages/Scan'
 import { AppDive } from './pages/Dive'
 import { AppCrush } from './pages/Crush'
 import { AppSaved, AppAddresses, AppNotifications } from './pages/More'
@@ -29,6 +30,7 @@ export const appRoutes = <>
   <Route path="daily" element={<AppDaily />} />
   <Route path="spin" element={<AppSpin />} />
   <Route path="race" element={<AppRace />} />
+  <Route path="scan" element={<AppScan />} />
   <Route path="play" element={<AppPlay />} />
   <Route path="play/dive" element={<AppDive />} />
   <Route path="play/crush" element={<AppCrush />} />

@@ -33,6 +33,7 @@ export interface RacePick { roundId: string; roundIndex: number; win: string; po
 export interface State {
   race: { picks: RacePick[]; entries: Record<string, number> }
   games: GameState
+  scans: { ts: string; overall: number; scores: Record<string, number> }[]
   version: number
   member: Member | null
   ledger: LedgerEntry[]

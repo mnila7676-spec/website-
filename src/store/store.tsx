@@ -27,7 +27,7 @@ const defaultAdmin = (): AdminSettings => ({
 })
 export const initialState = (): State => ({
   version: 1, member: null, ledger: [], cart: [], wishlist: [], orders: [], routine: { am: [], pm: [] }, routineLog: {}, checkins: [],
-  missionsDone: {}, lessonsDone: [], reviews: [], referrals: [], redemptions: [], savedRewards: [], achievements: {}, weeklyBonusClaimed: [], spins: {}, streakShields: 0, seenAchievements: [], race: { picks: [], entries: {} }, games: { best: {}, plays: {}, rewarded: {}, allTime: {} },
+  missionsDone: {}, lessonsDone: [], reviews: [], referrals: [], redemptions: [], savedRewards: [], achievements: {}, weeklyBonusClaimed: [], spins: {}, streakShields: 0, seenAchievements: [], race: { picks: [], entries: {} }, games: { best: {}, plays: {}, rewarded: {}, allTime: {} }, scans: [],
   userActivity: [], audit: [], admin: defaultAdmin(), prompts: { barDismissed: false, rewardReveal: false, giftDrawerSeenFor: [] },
 })
 
@@ -132,6 +132,7 @@ type Action =
   | { type: 'SPIN'; prizeId: string }
   | { type: 'SEEN_ACHIEVEMENTS'; ids: string[] }
   | { type: 'GAME_RESULT'; game: GameId; score: number; rewards: string[] }
+  | { type: 'SCAN_SAVE'; scan: State['scans'][0] }
   | { type: 'RACE_PICK'; pick: RacePick }
   | { type: 'RACE_SETTLE'; roundId: string; result: string[]; points: number }
   | { type: 'RESET' }
@@ -205,6 +206,7 @@ function reducer(s: State, a: Action): State {
       const ledger = a.points > 0 ? [...s.ledger, { id: uid(), ts: new Date().toISOString(), type: 'earn' as const, source: 'race', points: a.points, note: `Glow Race ${a.roundId} · called ${BALL_NAME(pick.win)}${pick.podium && a.points >= (s.admin.race?.podium ?? 40) ? ' · exact podium' : ''}`, leaderboardEligible: true }] : s.ledger
       return { ...s, ledger, race: { ...s.race, picks: s.race.picks.map(p => p.roundId === a.roundId ? { ...p, settled: true, result: a.result, points: a.points } : p) } }
     }
+    case 'SCAN_SAVE': return { ...s, scans: [a.scan, ...(s.scans ?? [])].slice(0, 26) }
     case 'GAME_RESULT': {
       const d = today(); const g = s.games ?? { best: {}, plays: {}, rewarded: {}, allTime: {} }
       return { ...s, games: {
@@ -290,7 +292,7 @@ interface Toast { id: string; msg: string; icon?: string; copper?: boolean }
 const StoreCtx = createContext<Ctx | null>(null)
 
 function load(): State {
-  try { const raw = localStorage.getItem(KEY); if (raw) { const p = JSON.parse(raw); if (p && p.version === 1) return { ...initialState(), ...p, race: p.race ?? { picks: [], entries: {} }, games: p.games ?? { best: {}, plays: {}, rewarded: {}, allTime: {} }, admin: { ...defaultAdmin(), ...(p.admin ?? {}), race: { ...defaultAdmin().race, ...(p.admin?.race ?? {}) } } } } } catch {}
+  try { const raw = localStorage.getItem(KEY); if (raw) { const p = JSON.parse(raw); if (p && p.version === 1) return { ...initialState(), ...p, race: p.race ?? { picks: [], entries: {} }, games: p.games ?? { best: {}, plays: {}, rewarded: {}, allTime: {} }, scans: p.scans ?? [], admin: { ...defaultAdmin(), ...(p.admin ?? {}), race: { ...defaultAdmin().race, ...(p.admin?.race ?? {}) } } } } } catch {}
   return initialState()
 }
 
@@ -504,6 +506,15 @@ function makeActions(dispatch: React.Dispatch<Action>, get: () => State, toast: 
       if (pts > 0) { dispatch({ type: 'ACHIEVE', id: 'race-first' }); if (pick.podium && pick.podium.join() === result.slice(0, 3).join()) { dispatch({ type: 'ACHIEVE', id: 'race-podium' }); activity('earn', 'called an exact Glow Race podium', 'crown') } else activity('earn', `called the Glow Race winner`, 'flame'); toast(`${BALL_NAME(result[0])} wins · +${pts} pts`, { icon: 'flame', copper: true }) }
       else toast(`${BALL_NAME(result[0])} wins. Better luck next race.`, { icon: 'flame' })
       audit('system', 'race.settle', `${roundId} · ${result[0]} · ${s.member.firstName} +${pts}`)
+    },
+    /* Skin Scan: scores are kept, the photo is not. Points once a week. */
+    saveScan(scores: Record<string, number>, overall: number) {
+      const s = get(); if (!s.member) return null
+      const wk = weekKey(); const paid = s.ledger.some(e => e.source === 'scan' && e.ts.slice(0, 10) >= wk)
+      const points = paid ? 0 : earnCapped('scan', 10, 'Skin Scan · weekly check-in')
+      dispatch({ type: 'SCAN_SAVE', scan: { ts: new Date().toISOString(), overall, scores } })
+      dispatch({ type: 'ACHIEVE', id: 'first-scan' }); if ((s.scans?.length ?? 0) + 1 >= 4) dispatch({ type: 'ACHIEVE', id: 'scan-4' })
+      return { points }
     },
     /* Daily games: free to play, best score of the day counts, points once per game per day */
     gameFinish(game: GameId, score: number, meta: { depth?: number; catches?: number; chain?: number } = {}) {

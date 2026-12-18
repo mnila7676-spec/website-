@@ -145,6 +145,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'top-10', name: 'Top Ten', blurb: 'Finish a week in the top 10', icon: 'crown', category: 'community' },
   { id: 'radiant', name: 'Radiant', blurb: 'Reach Radiant tier', icon: 'sparkle', category: 'milestone' },
   { id: 'luminous', name: 'Luminous', blurb: 'Reach Luminous tier', icon: 'medal', category: 'milestone' },
+  { id: 'first-scan', name: 'First Look', blurb: 'Complete your first Skin Scan', icon: 'face', category: 'learning' },
+  { id: 'scan-4', name: 'Skin Diary', blurb: 'Complete four Skin Scans', icon: 'calendar-check', category: 'learning' },
   { id: 'skin-profile', name: 'Know Your Skin', blurb: 'Complete your skin profile', icon: 'face', category: 'learning' },
   { id: 'store-visit', name: 'In Person', blurb: 'Visit the Kessora store', icon: 'store', category: 'community' },
   { id: 'early-bird', name: 'Early Bird', blurb: 'Complete an AM routine before 8am', icon: 'sun', category: 'routine' },
